@@ -33,7 +33,7 @@ function cellule(s, variable) {
   const detail = Object.entries(s.modeles).map(([m, v]) => `${C.MODELES[m] || m} ${f(v)}${unite}`).join(" · ");
   const libelle = { bon: "Écart faible", moyen: "Écart moyen", faible: "Écart fort", seul: "Un seul modèle" }[niveau];
   const bornes = f(s.min) === f(s.max) ? "" : `<br><span class="fourchette">${f(s.min)} à ${f(s.max)}</span>`;
-  return `<td><button type="button" class="dot agr-${niveau}" data-detail="${esc(detail)}" aria-label="${libelle}, voir chaque modèle" title="${esc(detail)}"></button>${f(s.mediane)}${bornes}</td>`;
+  return `<td><span class="valeur"><button type="button" class="dot agr-${niveau}" data-detail="${esc(detail)}" aria-label="${libelle}, voir chaque modèle" title="${esc(detail)}"></button>${f(s.mediane)}</span>${bornes}</td>`;
 }
 
 function tableauJours(groupe, lieu, jours) {

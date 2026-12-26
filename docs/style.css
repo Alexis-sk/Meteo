@@ -39,7 +39,8 @@ tbody tr:last-child > * { border-bottom: 0; }
 .ico { font-size: 1.25rem; margin-right: 6px; vertical-align: -2px; }
 .fourchette { color: var(--muted); font-size: .82rem; }
 .tendance { color: var(--muted); font-size: .78rem; font-weight: 400; }
-.dot { display: inline-block; width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; margin-right: 6px; vertical-align: 1px; cursor: pointer; position: relative; }
+.dot { display: inline-block; width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; margin-right: 6px; vertical-align: middle; flex: none; cursor: pointer; position: relative; }
+.valeur { display: inline-flex; align-items: center; }
 button.dot::after { content: ""; position: absolute; inset: -11px; }
 .agr-bon { background: #2e9d4f; } .agr-moyen { background: #e8a317; } .agr-faible { background: #d64545; } .agr-seul { background: #9aa5b5; }
 .dot:focus-visible { outline: 2px solid #9db8e0; outline-offset: 2px; }
