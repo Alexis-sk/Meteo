@@ -1,0 +1,71 @@
+name: Publier la page
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 * * * *"   # relais Vigicrues, en UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write   # enregistre chaque nouveau bulletin (évite aussi l'arrêt du cron après 60 jours sans activité)
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publier
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Tests
+        run: |
+          python3 -m unittest tests/test_vigicrues.py
+          node --test tests/calcul.test.mjs
+
+      - name: Relais Vigicrues
+        run: python3 vigicrues.py
+
+      - name: Enregistrer un nouveau bulletin
+        run: |
+          champs='{bulletin, troncons}'
+          ancien=$(git show HEAD:docs/data/vigilance.json 2>/dev/null | jq -c "$champs" || true)
+          nouveau=$(jq -c "$champs" docs/data/vigilance.json 2>/dev/null || true)
+          if [ -n "$nouveau" ] && [ "$ancien" != "$nouveau" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/data/vigilance.json
+            git commit -m "Vigilance crues : nouveau bulletin"
+            git pull --rebase origin main
+            git push
+          fi
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: docs
+
+  deployer:
+    needs: construire
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.essai2.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        continue-on-error: true
+
+      - if: ${{ steps.deploy.outcome == 'failure' }}
+        run: sleep 60
+
+      - id: essai2
+        if: ${{ steps.deploy.outcome == 'failure' }}
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,162 @@
+// Fonctions de calcul, sans accès au réseau ni à la page (testées dans tests/).
+
+export const MODELES = {
+  meteofrance_seamless: "Météo-France",
+  icon_seamless: "ICON",
+  ecmwf_ifs: "ECMWF",
+  gfs_seamless: "GFS",
+  dmi_seamless: "DMI",
+  metno_seamless: "MET Nordic",
+};
+
+// Au-delà de cet horizon (heures), Open-Meteo complète ces modèles régionaux avec ECMWF :
+// les garder reviendrait à compter ECMWF deux fois.
+export const HORIZON = { dmi_seamless: 58, metno_seamless: 58 };
+
+// Écarts entre modèles : [accord, désaccord], dans l'unité de la variable.
+export const SEUILS = { nuages: [20, 40], soleil: [2, 4], precipitations: [1, 5], vent: [10, 20], rafales: [15, 30], temperature: [2, 4] };
+
+export function mediane(valeurs) {
+  const v = valeurs.filter((x) => x != null).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = v.length >> 1;
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+
+export function synthese(parModele) {
+  const entrees = Object.entries(parModele).filter(([, v]) => v != null);
+  if (!entrees.length) return null;
+  const v = entrees.map(([, x]) => x);
+  return { mediane: mediane(v), min: Math.min(...v), max: Math.max(...v), modeles: Object.fromEntries(entrees) };
+}
+
+export function accord(s, variable) {
+  if (!s || Object.keys(s.modeles).length < 2) return "seul";
+  const ecart = s.max - s.min;
+  const [bon, faible] = SEUILS[variable];
+  return ecart <= bon ? "bon" : ecart <= faible ? "moyen" : "faible";
+}
+
+export function heureLocale(maintenant, decalageSecondes) {
+  return new Date(maintenant.getTime() + decalageSecondes * 1000).toISOString().slice(0, 13) + ":00";
+}
+
+export function ajouterJours(jour, n) {
+  const d = new Date(jour + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+// Jour J à J+2, puis les samedis et dimanches des prochains week-ends.
+export function joursAffiches(aujourdhui, weekends) {
+  const jours = [0, 1, 2].map((n) => ({ jour: ajouterJours(aujourdhui, n), ecart: n }));
+  const vus = new Set();
+  for (let n = 3; n <= 15; n++) {
+    const jour = ajouterJours(aujourdhui, n);
+    const js = new Date(jour + "T12:00:00Z").getUTCDay();
+    if (js !== 6 && js !== 0) continue;
+    const samedi = js === 6 ? jour : ajouterJours(jour, -1);
+    vus.add(samedi);
+    if (vus.size > weekends) break;
+    jours.push({ jour, ecart: n });
+  }
+  return jours;
+}
+
+// Réponse Open-Meteo d'un lieu -> { temps, series: { variable: { modele: [...] } } }
+export function series(reponse, modeles, maintenant) {
+  const h = reponse.hourly;
+  const ici = heureLocale(maintenant, reponse.utc_offset_seconds);
+  const i0 = Math.max(0, h.time.indexOf(ici));
+  const lire = (cle, facteur = 1) =>
+    Object.fromEntries(modeles.map((m) => {
+      const limite = HORIZON[m] == null ? Infinity : i0 + HORIZON[m];
+      const brut = h[`${cle}_${m}`] || h.time.map(() => null);
+      return [m, brut.map((v, i) => (v == null || i > limite ? null : v * facteur))];
+    }));
+  const jour = Object.values(lire("is_day"));
+  return {
+    temps: h.time,
+    i0,
+    jour: h.time.map((_, i) => jour.map((s) => s[i]).find((v) => v != null) ?? 1),
+    series: {
+      temperature: lire("temperature_2m"),
+      nuages: lire("cloud_cover"),
+      precipitations: lire("precipitation"),
+      vent: lire("wind_speed_10m"),
+      rafales: lire("wind_gusts_10m"),
+      soleil: lire("sunshine_duration", 1 / 3600),
+    },
+  };
+}
+
+const OPERATIONS = {
+  somme: (v) => v.reduce((a, b) => a + b, 0),
+  moyenne: (v) => v.reduce((a, b) => a + b, 0) / v.length,
+  max: (v) => Math.max(...v),
+  min: (v) => Math.min(...v),
+};
+
+// Agrège une variable entre deux heures (fin exclue). Un modèle incomplet sur la période est écarté.
+export function agreger(donnees, variable, debut, fin, operation) {
+  const idx = donnees.temps.map((t, i) => (t >= debut && t < fin ? i : -1)).filter((i) => i >= 0);
+  const parModele = {};
+  for (const [m, s] of Object.entries(donnees.series[variable])) {
+    const v = idx.map((i) => s[i]);
+    parModele[m] = v.length && v.every((x) => x != null) ? OPERATIONS[operation](v) : null;
+  }
+  return synthese(parModele);
+}
+
+export function resumeJour(donnees, jour) {
+  const suivant = ajouterJours(jour, 1);
+  const J = [jour + "T00:00", suivant + "T00:00"];
+  const diurne = [jour + "T06:00", jour + "T18:00"];
+  const nocturne = [jour + "T18:00", suivant + "T06:00"];
+  return {
+    tmin: agreger(donnees, "temperature", ...J, "min"),
+    tmax: agreger(donnees, "temperature", ...J, "max"),
+    soleil: agreger(donnees, "soleil", ...J, "somme"),
+    nuages: agreger(donnees, "nuages", ...diurne, "moyenne"),
+    nuit: agreger(donnees, "nuages", ...nocturne, "moyenne"),
+    precipitations: agreger(donnees, "precipitations", ...J, "somme"),
+    vent: agreger(donnees, "vent", ...J, "max"),
+    rafales: agreger(donnees, "rafales", ...J, "max"),
+  };
+}
+
+export function instant(donnees, variable, i) {
+  return synthese(Object.fromEntries(Object.entries(donnees.series[variable]).map(([m, s]) => [m, s[i]])));
+}
+
+export function pictogramme(nuages, pluie, tmax) {
+  if (nuages == null) return "";
+  if (pluie != null && pluie >= 1) return tmax != null && tmax <= 1 ? "🌨️" : "🌧️";
+  return nuages < 20 ? "☀️" : nuages < 50 ? "🌤️" : nuages < 80 ? "⛅" : "☁️";
+}
+
+// Observations Hub'Eau (mm et l/s, plus récentes d'abord) -> hauteurs en m et débits en m³/s, ordre chronologique.
+export function hydro(observations) {
+  const lire = (g) => observations
+    .filter((o) => o.grandeur_hydro === g && o.resultat_obs != null)
+    .map((o) => ({ t: Date.parse(o.date_obs), v: o.resultat_obs / 1000 }))
+    .sort((a, b) => a.t - b.t);
+  return { H: lire("H"), Q: lire("Q") };
+}
+
+export function variation(serie, heures) {
+  if (!serie.length) return null;
+  const fin = serie[serie.length - 1];
+  const cible = fin.t - heures * 3600e3;
+  const ref = serie.reduce((a, b) => (Math.abs(b.t - cible) < Math.abs(a.t - cible) ? b : a));
+  return Math.abs(ref.t - cible) > 3600e3 ? null : fin.v - ref.v;
+}
+
+export const VIGILANCE = { 1: "Vert", 2: "Jaune", 3: "Orange", 4: "Rouge" };
+
+// Jamais de couleur si le relevé est absent, illisible ou a plus de 6 h.
+export function etatVigilance(fichier, maintenant) {
+  const age = (maintenant - Date.parse(fichier?.releve)) / 3600e3;
+  if (!(age >= -0.2 && age <= 6)) return { disponible: false };
+  return { disponible: true, age, troncons: (fichier.troncons || []).map((t) => ({ nom: t.nom, couleur: VIGILANCE[t.niveau] ?? null })) };
+}

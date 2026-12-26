@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://hubeau.eaufrance.fr; base-uri 'none'; form-action 'none'">
+<title>Météo — Rhône, Ventoux, Islande, Tromsø</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Météo — Rhône, Ventoux, Islande, Tromsø</h1>
+<em id="maj">Chargement des prévisions…</em>
+<div class="links-block">
+  <div class="links-inline"><span class="title">Prévisions :</span>
+    <a href="https://meteofrance.com/">Météo-France</a>
+    <a href="https://www.windy.com/?44.17,5.28,9">Windy Ventoux</a>
+    <a href="https://en.vedur.is/weather/forecasts/cloudcover/">Nuages Islande</a>
+    <a href="https://www.yr.no/en">Yr (Norvège)</a>
+  </div>
+  <div class="links-inline"><span class="title">Mesures :</span>
+    <a href="https://www.vigicrues.gouv.fr/">Vigicrues</a>
+    <a href="https://www.meteo-ventoux.fr/">Sommet du Ventoux</a>
+    <a href="https://www.meteociel.fr/temps-reel/obs_villes.php?code2=84015002">Mont Serein</a>
+  </div>
+</div>
+<div id="erreurs" role="status"></div>
+<section class="highlight">
+  <h2>En un coup d'œil</h2>
+  <div class="table-wrap"><table id="apercu"></table></div>
+  <p class="note">Valeur centrale (médiane) des modèles. Températures mini / maxi en °C. 🔆 heures de soleil, ☁️ nuages de 6 h à 18 h, 🌙 nuages de 18 h à 6 h, 💧 précipitations du jour, 💨 rafale maximale en km/h. Heures locales de chaque lieu.</p>
+</section>
+<section id="riviere"></section>
+<div id="groupes"></div>
+<p class="legend">Écart entre modèles :
+  <span class="dot agr-bon"></span>faible <span class="dot agr-moyen"></span>moyen <span class="dot agr-faible"></span>fort <span class="dot agr-seul"></span>un seul modèle — toucher une pastille pour voir chaque modèle.</p>
+<footer>
+  Seuils des pastilles (faible / fort) : nuages 20 / 40 points, soleil 2 / 4 h, précipitations 1 / 5 mm, rafales 15 / 30 km/h, température 2 / 4 °C. Des modèles d'accord entre eux peuvent se tromper ensemble. Au-delà de 4 jours, lire une tendance.
+  Sources : <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0, valeurs agrégées), <a href="https://hubeau.eaufrance.fr/page/api-hydrometrie">Hub'Eau</a> et <a href="https://www.vigicrues.gouv.fr/">Vigicrues</a> (Licence Ouverte 2.0).
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

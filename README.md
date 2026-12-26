@@ -1,0 +1,33 @@
+# Météo
+
+Page statique qui compare plusieurs modèles météo pour une liste de lieux, avec le niveau de l'Ardèche et la vigilance crues.
+
+- **Prévisions** : [Open-Meteo](https://open-meteo.com/), appelé par le navigateur. La page affiche la médiane des modèles, leur fourchette et une pastille d'écart.
+- **Rivière** : [Hub'Eau](https://hubeau.eaufrance.fr/page/api-hydrometrie), appelé par le navigateur.
+- **Vigilance crues** : [Vigicrues](https://www.vigicrues.gouv.fr/), relayé toutes les heures par `vigicrues.py`. Au-delà de 6 h sans relevé, la page affiche « Indisponible ».
+
+Cette page ne remplace pas les services officiels en cas de crue ou de danger météo.
+
+## Ajouter un lieu
+
+Compléter `docs/lieux.json` : `nom`, `lat`, `lon`, `alt` (en mètres), dans un groupe existant ou nouveau.
+
+| Champ du groupe | Rôle |
+| --- | --- |
+| `variables` | `soleil`, `nuages`, `nuit`, `precipitations`, `vent` |
+| `weekends` | nombre de week-ends affichés après J+2 |
+| `historique_jours` | jours passés dans le graphique |
+| `modeles` | modèles Open-Meteo à comparer |
+
+`metno_seamless` (pays nordiques) et `dmi_seamless` ne servent que dans leur zone : ailleurs, Open-Meteo renvoie les valeurs d'ECMWF.
+
+## Tests
+
+```
+python3 -m unittest tests/test_vigicrues.py
+node --test tests/calcul.test.mjs
+```
+
+## Licences des données
+
+Open-Meteo : CC BY 4.0. Hub'Eau et Vigicrues : Licence Ouverte 2.0.

@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as C from "../docs/calcul.js";
+
+test("médiane et fourchette ignorent les modèles absents", () => {
+  assert.deepEqual(C.synthese({ a: 10, b: null, c: 30 }), { mediane: 20, min: 10, max: 30, modeles: { a: 10, c: 30 } });
+  assert.equal(C.synthese({ a: null }), null);
+});
+
+test("accord entre modèles", () => {
+  const s = (...v) => C.synthese(Object.fromEntries(v.map((x, i) => [i, x])));
+  assert.equal(C.accord(s(0, 20), "nuages"), "bon");
+  assert.equal(C.accord(s(0, 40), "nuages"), "moyen");
+  assert.equal(C.accord(s(0, 41), "nuages"), "faible");
+  assert.equal(C.accord(s(5), "nuages"), "seul");
+});
+
+test("jours affichés : J à J+2 puis week-ends", () => {
+  const j = (d, w) => C.joursAffiches(d, w).map((x) => x.jour);
+  assert.deepEqual(j("2026-12-26", 2), ["2026-12-26", "2026-12-27", "2026-12-28", "2027-01-02", "2027-01-03", "2027-01-09", "2027-01-10"]);
+  assert.deepEqual(j("2026-12-24", 1), ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"]);
+  assert.equal(j("2026-12-26", 0).length, 3);
+});
+
+test("un modèle incomplet ou hors horizon est écarté", () => {
+  const time = Array.from({ length: 96 }, (_, i) => new Date(Date.UTC(2026, 11, 26, i)).toISOString().slice(0, 16));
+  const plein = (v) => time.map(() => v);
+  const hourly = { time };
+  for (const c of ["temperature_2m", "cloud_cover", "precipitation", "wind_speed_10m", "wind_gusts_10m", "sunshine_duration", "is_day"])
+    for (const m of ["metno_seamless", "ecmwf_ifs"]) hourly[`${c}_${m}`] = plein(1);
+  const d = C.series({ hourly, utc_offset_seconds: 0 }, ["metno_seamless", "ecmwf_ifs"], new Date("2026-12-26T10:20:00Z"));
+  assert.equal(d.i0, 10);
+  assert.equal(C.resumeJour(d, "2026-12-26").precipitations.mediane, 24);
+  assert.equal(Object.keys(C.resumeJour(d, "2026-12-27").precipitations.modeles).length, 2);
+  assert.deepEqual(Object.keys(C.resumeJour(d, "2026-12-28").precipitations.modeles), ["ecmwf_ifs"]);
+});
+
+test("hydrométrie : unités, ordre et variation", () => {
+  const o = (h, v, g = "H") => ({ date_obs: `2026-12-26T${h}:00:00Z`, resultat_obs: v, grandeur_hydro: g });
+  const { H, Q } = C.hydro([o("09", 376), o("08", 300), o("09", 52000, "Q")]);
+  assert.deepEqual(H.map((x) => x.v), [0.3, 0.376]);
+  assert.equal(Q[0].v, 52);
+  assert.ok(Math.abs(C.variation(H, 1) - 0.076) < 1e-9);
+  assert.equal(C.variation(H, 24), null);
+});
+
+test("vigilance : jamais de couleur sur une donnée ancienne ou inconnue", () => {
+  const f = { releve: "2026-12-26T09:00:00Z", troncons: [{ nom: "x", niveau: 1 }, { nom: "y", niveau: 7 }] };
+  assert.equal(C.etatVigilance(f, Date.parse("2026-12-26T16:00:00Z")).disponible, false);
+  assert.equal(C.etatVigilance(null, Date.now()).disponible, false);
+  assert.deepEqual(C.etatVigilance(f, Date.parse("2026-12-26T10:00:00Z")).troncons.map((t) => t.couleur), ["Vert", null]);
+});
