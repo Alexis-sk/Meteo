@@ -248,17 +248,23 @@ function blocGroupe(groupe) {
 }
 
 async function charger() {
+  const maintenant = new Date();
+  const date = maintenant.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
+  $("#titre").textContent = document.title = `Météo - ${date}`;
   dessins.clear(); erreurs.clear(); $("#erreurs").innerHTML = "";
-  const config = await json("lieux.json", { cache: "no-cache" }), maintenant = new Date();
-  const eau = riviere(config.riviere).catch(() => signaler("Données de la rivière indisponibles."));
+  const config = await json("lieux.json", { cache: "no-cache" });
+  if (!$("#riviere").innerHTML) $("#riviere").innerHTML = `<h2>Rivière ${esc(config.riviere.nom)}</h2><p class="note">Chargement des mesures…</p>`;
+  const tracer = () => dessins.forEach((f, zone) => { if (zone.isConnected) f(); });
+  // La rivière et les prévisions s'affichent chacune dès leur arrivée : une source lente ne bloque pas l'autre.
+  const eau = riviere(config.riviere).then(tracer).catch(() => {
+    $("#riviere").innerHTML = `<h2>Rivière ${esc(config.riviere.nom)}</h2><p>Données indisponibles. <a href="https://www.vigicrues.gouv.fr/">Voir Vigicrues</a></p>`;
+  });
   await Promise.all(config.groupes.map((g) => previsions(g, maintenant).catch(() => signaler(`Prévisions indisponibles pour ${g.nom}.`))));
   $("#groupes").replaceChildren(...config.groupes.map(blocGroupe));
   apercu(config.groupes);
-  await eau;
-  dessins.forEach((f) => f());
-  const date = maintenant.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
-  $("#titre").textContent = document.title = `Météo - ${date}`;
+  tracer();
   $("#maj").textContent = `Chargé le ${maintenant.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" })} (heure de Paris), actualisé toutes les 30 minutes`;
+  await eau;
 }
 
 document.addEventListener("click", (e) => {
