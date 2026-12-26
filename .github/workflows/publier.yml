@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main   # la version du moment, pas celle du déclenchement : une exécution en attente partirait de données périmées
 
       - name: Tests
         run: |
@@ -60,8 +62,8 @@ jobs:
             git add docs/data $(ls -d historique 2>/dev/null || true)
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "Données : bulletin de vigilance et mesures"
-            git pull --rebase origin main
-            git push
+            # Nos données sont les plus récentes. Un échec d'enregistrement ne doit jamais empêcher la publication.
+            git pull --rebase -X theirs origin main && git push || { git rebase --abort 2>/dev/null || true; echo "::warning::Enregistrement reporté à la prochaine exécution"; }
           fi
 
       # Après l'enregistrement : ces remplacements ne concernent que la page publiée.
