@@ -5,6 +5,8 @@ on:
     branches: [main]
   schedule:
     - cron: "23 * * * *"   # relais Vigicrues et stations, en UTC
+  repository_dispatch:   # lancement externe toutes les heures : la planification de GitHub n'est pas fiable
+    types: [releve]
   workflow_dispatch:
 
 permissions:

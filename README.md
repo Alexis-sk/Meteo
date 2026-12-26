@@ -14,6 +14,10 @@ Page statique qui compare plusieurs modèles météo pour une liste de lieux, av
 
 Cette page ne remplace pas les services officiels en cas de crue ou de danger météo.
 
+## Lancement
+
+La planification de GitHub Actions peut prendre des heures de retard. Un collecteur externe envoie donc chaque heure un événement `repository_dispatch` de type `releve` ; la planification reste en secours.
+
 ## Ajouter un lieu
 
 Compléter `docs/lieux.json` : `nom`, `lat`, `lon`, `alt` (en mètres), dans un groupe existant ou nouveau.
