@@ -59,3 +59,9 @@ test("pic isolé écarté, mais jamais la dernière mesure ni une montée réell
   assert.equal(fin.serie.length, 3);
   assert.equal(fin.aConfirmer, true);
 });
+
+test("aperçu sur sept jours", () => {
+  const s = C.semaine("2026-12-26");
+  assert.equal(s.length, 7);
+  assert.deepEqual(s[6], { jour: "2027-01-01", ecart: 6 });
+});

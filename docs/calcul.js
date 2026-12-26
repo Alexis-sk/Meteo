@@ -47,6 +47,8 @@ export function ajouterJours(jour, n) {
   return d.toISOString().slice(0, 10);
 }
 
+export const semaine = (aujourdhui) => Array.from({ length: 7 }, (_, n) => ({ jour: ajouterJours(aujourdhui, n), ecart: n }));
+
 // Jour J à J+2, puis les samedis et dimanches des prochains week-ends.
 export function joursAffiches(aujourdhui, weekends) {
   const jours = [0, 1, 2].map((n) => ({ jour: ajouterJours(aujourdhui, n), ecart: n }));

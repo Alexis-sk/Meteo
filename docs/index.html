@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://hubeau.eaufrance.fr; base-uri 'none'; form-action 'none'">
-<title>Météo — Rhône, Ventoux, Islande, Tromsø</title>
+<title>Météo</title>
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>Météo — Rhône, Ventoux, Islande, Tromsø</h1>
+<h1 id="titre">Météo</h1>
 <em id="maj">Chargement des prévisions…</em>
 <div class="links-block">
   <div class="links-inline"><span class="title">Prévisions :</span>
@@ -28,7 +28,7 @@
 <section class="highlight">
   <h2>En un coup d'œil</h2>
   <div class="table-wrap"><table id="apercu"></table></div>
-  <p class="note">Valeur centrale (médiane) des modèles. Températures mini / maxi en °C. 🔆 heures de soleil, ☁️ nuages de 6 h à 18 h, 🌙 nuages de 18 h à 6 h, 💧 précipitations du jour, 💨 rafale maximale en km/h. Heures locales de chaque lieu.</p>
+  <p class="note">Valeur centrale (médiane) des modèles. Températures mini / maxi en °C. 🔆 heures de soleil, ☁️ nuages de 6 h à 18 h, 🌙 nuages de 18 h à 6 h, 💧 précipitations du jour, 💨 rafale maximale en km/h. « Tendance » : au-delà de 4 jours, moins de modèles et une précision plus faible. Heures locales de chaque lieu.</p>
 </section>
 <section id="riviere"></section>
 <div id="groupes"></div>

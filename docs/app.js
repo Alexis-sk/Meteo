@@ -72,9 +72,9 @@ function apercu(groupes) {
   const corps = groupes.map((g) => {
     const lieux = g.lieux.filter((l) => l.donnees);
     if (!lieux.length) return "";
-    return `<tr class="groupe"><th colspan="4" scope="rowgroup">${esc(g.nom)}</th></tr>` + lieux.map((l) => {
-      const jours = l.jours.slice(0, 3);
-      entete ||= `<thead><tr><th scope="col">Lieu</th><th scope="col">Aujourd'hui</th><th scope="col">Demain</th><th scope="col">${esc(jourCourt(jours[2].jour))}</th></tr></thead>`;
+    return `<tr class="groupe"><th colspan="8" scope="rowgroup"><span>${esc(g.nom)}</span></th></tr>` + lieux.map((l) => {
+      const jours = C.semaine(l.jours[0].jour);
+      entete ||= `<thead><tr><th scope="col">Lieu</th>${jours.map(({ jour, ecart }) => `<th scope="col">${["Aujourd'hui", "Demain"][ecart] || esc(jourCourt(jour))}${ecart > 4 ? '<br><span class="tendance">tendance</span>' : ""}</th>`).join("")}</tr></thead>`;
       return `<tr><th scope="row">${esc(l.nom)}</th>${jours.map(({ jour }) => cel(g, C.resumeJour(l.donnees, jour))).join("")}</tr>`;
     }).join("");
   }).join("");
@@ -222,7 +222,7 @@ async function previsions(groupe, maintenant) {
   const l = groupe.lieux, liste = (c) => l.map((x) => x[c]).join(",");
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${liste("lat")}&longitude=${liste("lon")}&elevation=${liste("alt")}`
     + "&hourly=temperature_2m,cloud_cover,precipitation,wind_speed_10m,wind_gusts_10m,sunshine_duration,is_day"
-    + `&models=${groupe.modeles.join(",")}&timezone=auto&past_days=${groupe.historique_jours}&forecast_days=${groupe.weekends ? 16 : 4}`;
+    + `&models=${groupe.modeles.join(",")}&timezone=auto&past_days=${groupe.historique_jours}&forecast_days=${groupe.weekends ? 16 : 8}`;
   const r = [await json(url)].flat();
   l.forEach((lieu, i) => {
     lieu.donnees = C.series(r[i], groupe.modeles, maintenant);
@@ -256,6 +256,8 @@ async function charger() {
   apercu(config.groupes);
   await eau;
   dessins.forEach((f) => f());
+  const date = maintenant.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
+  $("#titre").textContent = document.title = `Météo - ${date}`;
   $("#maj").textContent = `Chargé le ${maintenant.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" })} (heure de Paris), actualisé toutes les 30 minutes`;
 }
 

@@ -27,7 +27,10 @@ tbody th, tbody td { padding: 8px 10px; border-bottom: 1px solid var(--border); 
 tbody th { font-weight: 600; }
 tbody tr:last-child > * { border-bottom: 0; }
 #apercu th, #apercu td { white-space: normal; vertical-align: top; }
-.info { white-space: nowrap; margin-right: 8px; }
+.info { white-space: nowrap; }
+#apercu td { min-width: 84px; }
+#apercu .fourchette .info { display: block; }
+#apercu .groupe span { position: sticky; left: 10px; }
 .groupe th { background: #eef4ff; color: var(--blue-dark); font-size: .82rem; padding: 5px 10px; position: static; box-shadow: none; }
 .ico { font-size: 1.25rem; margin-right: 6px; vertical-align: -2px; }
 .fourchette { color: var(--muted); font-size: .82rem; }
@@ -59,7 +62,6 @@ footer { margin-top: 30px; font-size: .85rem; color: var(--muted); line-height: 
   #apercu th, #apercu td { padding: 7px 6px; font-size: .82rem; }
   #apercu th:first-child {  }
   #apercu .fourchette { font-size: .76rem; }
-  #apercu .fourchette .info { display: block; margin: 0; }
   #apercu .ico { margin-right: 3px; }
   .links-inline .title { min-width: 100%; font-size: 1rem; }
 }
