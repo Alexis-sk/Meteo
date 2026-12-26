@@ -32,6 +32,10 @@ tbody tr:last-child > * { border-bottom: 0; }
 #apercu .fourchette .info { display: block; }
 #apercu .groupe span { position: sticky; left: 10px; }
 .groupe th { background: #eef4ff; color: var(--blue-dark); font-size: .82rem; padding: 5px 10px; position: static; box-shadow: none; }
+.jours th, .jours td { vertical-align: top; padding: 7px 6px; line-height: 1.3; font-size: .88rem; }
+.jours thead th { font-size: .8rem; white-space: normal; }
+.jours .fourchette { font-size: .76rem; }
+.jours .dot { margin-right: 4px; }
 .ico { font-size: 1.25rem; margin-right: 6px; vertical-align: -2px; }
 .fourchette { color: var(--muted); font-size: .82rem; }
 .tendance { color: var(--muted); font-size: .78rem; font-weight: 400; }
