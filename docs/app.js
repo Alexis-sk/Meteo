@@ -46,8 +46,8 @@ function tableauJours(groupe, lieu, jours) {
   const nuit = v.includes("nuit");
   const mesures = [
     v.includes("soleil") && ["Soleil", "soleil", "soleil"],
-    v.includes("nuages") && [nuit ? "Nuages 6–18 h" : "Nuages", "nuages", "nuages"],
-    nuit && ["Nuages 18–6 h", "nuit", "nuages"],
+    v.includes("nuages") && [nuit ? "Nuages <span class=\"info\">6–18 h</span>" : "Nuages", "nuages", "nuages"],
+    nuit && ["Nuages <span class=\"info\">18–6 h</span>", "nuit", "nuages"],
     ["Précip.", "precipitations", "precipitations"],
     v.includes("vent") && ["Rafales", "rafales", "rafales"], v.includes("vent") && ["Vent max", "vent", "vent"],
     ["Mini", "tmin", "temperature"], ["Maxi", "tmax", "temperature"],
