@@ -41,6 +41,8 @@ tbody tr:last-child > * { border-bottom: 0; }
 #apercu thead th:not(:first-child), .jours thead th:not(:first-child) { text-align: center; white-space: nowrap; }
 .jours .fourchette { font-size: .76rem; }
 .jours .dot { margin-right: 4px; }
+.jours .sous th, .jours .sous td { font-size: .78rem; padding-top: 4px; padding-bottom: 4px; }
+.jours .sous th:first-child { padding-left: 18px; font-weight: 400; color: var(--muted); }
 .ico { font-size: 1.25rem; margin-right: 6px; vertical-align: -2px; }
 .fourchette { color: var(--muted); font-size: .82rem; }
 .tendance { color: var(--muted); font-size: .78rem; font-weight: 400; }

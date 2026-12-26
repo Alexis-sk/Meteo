@@ -2,12 +2,11 @@
   "groupes": [
     {
       "nom": "Vallée du Rhône",
-      "variables": ["nuages_bas", "precipitations", "vent"],
+      "variables": ["nuages", "precipitations", "vent"],
       "jours": 7,
       "weekends": 0,
       "historique_jours": 0,
       "modeles": ["meteofrance_seamless", "icon_seamless", "ecmwf_ifs", "gfs_seamless"],
-      "note": "Nuages bas et moyens seulement (jusqu'à 8 km) : les voiles d'altitude, qui laissent passer le soleil, ne sont pas comptés.",
       "lieux": [
         { "nom": "Saint-Martin-d'Ardèche", "lat": 44.30354, "lon": 4.56553, "alt": 58 },
         { "nom": "Pierrelatte", "lat": 44.37549, "lon": 4.70314, "alt": 54 },

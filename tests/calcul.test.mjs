@@ -88,10 +88,12 @@ test("état de la collecte", () => {
   assert.equal(e(null), "inconnu");
 });
 
-test("nuages sans les voiles : couche basse ou moyenne la plus couverte", () => {
-  const hourly = { time: ["2026-12-26T10:00", "2026-12-26T11:00", "2026-12-26T12:00"],
-    cloud_cover_m: [100, 100, 100], cloud_cover_low_m: [10, 60, 5], cloud_cover_mid_m: [30, 20, null] };
-  const r = { hourly, utc_offset_seconds: 0 }, t = new Date("2026-12-26T10:00:00Z");
-  assert.deepEqual(C.series(r, ["m"], t, true).series.nuages.m, [30, 60, null]);
-  assert.deepEqual(C.series(r, ["m"], t).series.nuages.m, [100, 100, 100]);
+test("couches de nuages : bas et moyens réunis, MET Nordic seulement dans le total", () => {
+  const hourly = { time: ["2026-12-26T10:00", "2026-12-26T11:00", "2026-12-26T12:00"] };
+  for (const m of ["ecmwf_ifs", "metno_seamless"]) Object.assign(hourly, {
+    [`cloud_cover_${m}`]: [100, 90, 80], [`cloud_cover_low_${m}`]: [10, 60, 5], [`cloud_cover_mid_${m}`]: [30, 20, null], [`cloud_cover_high_${m}`]: [100, 70, 80] });
+  const s = C.series({ hourly, utc_offset_seconds: 0 }, ["ecmwf_ifs", "metno_seamless"], new Date("2026-12-26T10:00:00Z")).series;
+  assert.deepEqual(s.nuages_bas, { ecmwf_ifs: [30, 60, null] });
+  assert.deepEqual(s.nuages_hauts, { ecmwf_ifs: [100, 70, 80] });
+  assert.deepEqual(Object.keys(s.nuages), ["ecmwf_ifs", "metno_seamless"]);
 });

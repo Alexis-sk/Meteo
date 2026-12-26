@@ -13,6 +13,9 @@ export const MODELES = {
 // les garder reviendrait à compter ECMWF deux fois.
 export const HORIZON = { dmi_seamless: 58, metno_seamless: 58 };
 
+// Modèles sans couches de nuages propres : Open-Meteo y recopie celles d'ECMWF. Leur couverture totale, elle, est bien la leur.
+export const SANS_COUCHES = ["metno_seamless"];
+
 // Écarts entre modèles : [accord, désaccord], dans l'unité de la variable.
 export const SEUILS = { nuages: [20, 40], precipitations: [1, 5], vent: [10, 20], rafales: [15, 30], temperature: [2, 4] };
 
@@ -66,8 +69,7 @@ export function joursAffiches(aujourdhui, weekends, nombre = 3) {
 }
 
 // Réponse Open-Meteo d'un lieu -> { temps, series: { variable: { modele: [...] } } }
-// sansVoiles : nuages bas et moyens seulement (la plus couverte des deux couches, heure par heure).
-export function series(reponse, modeles, maintenant, sansVoiles = false) {
+export function series(reponse, modeles, maintenant) {
   const h = reponse.hourly;
   const ici = heureLocale(maintenant, reponse.utc_offset_seconds);
   const i0 = Math.max(0, h.time.indexOf(ici));
@@ -77,10 +79,11 @@ export function series(reponse, modeles, maintenant, sansVoiles = false) {
       const brut = h[`${cle}_${m}`] || h.time.map(() => null);
       return [m, brut.map((v, i) => (v == null || i > limite ? null : v))];
     }));
-  const nuagesBas = () => {
-    const bas = lire("cloud_cover_low"), moyens = lire("cloud_cover_mid");
-    return Object.fromEntries(modeles.map((m) => [m, bas[m].map((v, i) => (v == null || moyens[m][i] == null ? null : Math.max(v, moyens[m][i])))]));
-  };
+  const couche = (cle) => Object.fromEntries(Object.entries(lire(cle)).filter(([m]) => !SANS_COUCHES.includes(m)));
+  // Bas et moyens : la plus couverte des deux couches, heure par heure.
+  const moyens = couche("cloud_cover_mid");
+  const bas = Object.fromEntries(Object.entries(couche("cloud_cover_low")).map(([m, s]) =>
+    [m, s.map((v, i) => (v == null || moyens[m][i] == null ? null : Math.max(v, moyens[m][i])))]));
   const jour = Object.values(lire("is_day"));
   return {
     temps: h.time,
@@ -89,7 +92,9 @@ export function series(reponse, modeles, maintenant, sansVoiles = false) {
     jour: h.time.map((_, i) => jour.map((s) => s[i]).find((v) => v != null) ?? 1),
     series: {
       temperature: lire("temperature_2m"),
-      nuages: sansVoiles ? nuagesBas() : lire("cloud_cover"),
+      nuages: lire("cloud_cover"),
+      nuages_bas: bas,
+      nuages_hauts: couche("cloud_cover_high"),
       precipitations: lire("precipitation"),
       vent: lire("wind_speed_10m"),
       rafales: lire("wind_gusts_10m"),
@@ -125,7 +130,12 @@ export function resumeJour(donnees, jour) {
     tmax: agreger(donnees, "temperature", ...J, "max"),
     nuages: agreger(donnees, "nuages", ...diurne, "moyenne"),
     nuit: agreger(donnees, "nuages", ...nocturne, "moyenne"),
+    bas: agreger(donnees, "nuages_bas", ...diurne, "moyenne"),
+    hauts: agreger(donnees, "nuages_hauts", ...diurne, "moyenne"),
+    nuitBas: agreger(donnees, "nuages_bas", ...nocturne, "moyenne"),
+    nuitHauts: agreger(donnees, "nuages_hauts", ...nocturne, "moyenne"),
     precipitations: agreger(donnees, "precipitations", ...J, "somme"),
+    nuitPrecipitations: agreger(donnees, "precipitations", ...nocturne, "somme"),
     vent: agreger(donnees, "vent", ...J, "max"),
     rafales: agreger(donnees, "rafales", ...J, "max"),
   };
