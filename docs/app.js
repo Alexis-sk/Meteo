@@ -214,7 +214,7 @@ async function riviere(config) {
   const depuis = new Date(maintenant - 3 * 864e5).toISOString().slice(0, 19) + "Z";
   const [fichier, ...stations] = await Promise.all([
     json(`data/vigilance.json?t=${maintenant}`, { cache: "no-store" }).catch(() => null),
-    ...config.stations.map((s) => json(`https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite=${encodeURIComponent(s.code)}&date_debut_obs=${depuis}&size=5000&fields=date_obs,resultat_obs,grandeur_hydro`).then((r) => C.hydro(r.data)).catch(() => null)),
+    ...config.stations.map((s) => json(C.urlRiviere(s.code, depuis)).then((r) => C.hydro(r.data)).catch(() => null)),
   ]);
   const v = C.etatVigilance(fichier, maintenant);
   config.stations.forEach((s, i) => {
@@ -267,11 +267,8 @@ function blocStation(lieu, maintenant) {
 }
 
 async function previsions(groupe, maintenant) {
-  const l = groupe.lieux, liste = (c) => l.map((x) => x[c]).join(",");
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${liste("lat")}&longitude=${liste("lon")}&elevation=${liste("alt")}`
-    + "&hourly=temperature_2m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation,wind_speed_10m,wind_gusts_10m,is_day"
-    + `&models=${groupe.modeles.join(",")}&timezone=auto&past_days=${groupe.historique_jours}&forecast_days=${groupe.weekends ? 16 : 8}`;
-  const [reponse] = await Promise.all([json(url), ...l.filter((x) => x.station).map(async (x) => {
+  const l = groupe.lieux;
+  const [reponse] = await Promise.all([json(C.urlPrevisions(groupe)), ...l.filter((x) => x.station).map(async (x) => {
     x.releve = await json(`data/station-${encodeURIComponent(x.station)}.json?t=${maintenant.getTime()}`, { cache: "no-store" }).catch(() => null);
   })]);
   const r = [reponse].flat();

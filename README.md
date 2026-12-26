@@ -32,6 +32,10 @@ Compléter `docs/lieux.json` : `nom`, `lat`, `lon`, `alt` (en mètres), dans un 
 
 `metno_seamless` (pays nordiques) et `dmi_seamless` ne servent que dans leur zone : ailleurs, Open-Meteo renvoie les valeurs d'ECMWF.
 
+## Version texte
+
+[previsions.txt](https://alexis-sk.github.io/Meteo/previsions.txt) reprend les tableaux de la page, déjà calculés, pour les outils qui n'exécutent pas de JavaScript. `texte.mjs` la recrée à chaque publication, avec les mêmes calculs que la page.
+
 ## Tests
 
 ```

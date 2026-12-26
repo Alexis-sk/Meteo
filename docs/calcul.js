@@ -19,6 +19,16 @@ export const SANS_COUCHES = ["metno_seamless"];
 // Écarts entre modèles : [accord, désaccord], dans l'unité de la variable.
 export const SEUILS = { nuages: [20, 40], precipitations: [1, 5], vent: [10, 20], rafales: [15, 30], temperature: [2, 4] };
 
+export function urlPrevisions(groupe) {
+  const liste = (c) => groupe.lieux.map((x) => x[c]).join(",");
+  return `https://api.open-meteo.com/v1/forecast?latitude=${liste("lat")}&longitude=${liste("lon")}&elevation=${liste("alt")}`
+    + "&hourly=temperature_2m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation,wind_speed_10m,wind_gusts_10m,is_day"
+    + `&models=${groupe.modeles.join(",")}&timezone=auto&past_days=${groupe.historique_jours}&forecast_days=${groupe.weekends ? 16 : 8}`;
+}
+
+export const urlRiviere = (code, depuis) =>
+  `https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite=${encodeURIComponent(code)}&date_debut_obs=${depuis}&size=5000&fields=date_obs,resultat_obs,grandeur_hydro`;
+
 export function mediane(valeurs) {
   const v = valeurs.filter((x) => x != null).sort((a, b) => a - b);
   if (!v.length) return null;

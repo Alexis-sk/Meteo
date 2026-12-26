@@ -97,3 +97,16 @@ test("couches de nuages : bas et moyens réunis, MET Nordic seulement dans le to
   assert.deepEqual(s.nuages_hauts, { ecmwf_ifs: [100, 70, 80] });
   assert.deepEqual(Object.keys(s.nuages), ["ecmwf_ifs", "metno_seamless"]);
 });
+
+test("version texte : valeurs, fourchettes et données absentes", async () => {
+  const { texteLieu, texteRiviere } = await import("../texte.mjs");
+  const temps = Array.from({ length: 72 }, (_, i) => new Date(Date.UTC(2026, 11, 26, i)).toISOString().slice(0, 16)), hourly = { time: temps };
+  ["ecmwf_ifs", "icon_seamless"].forEach((m, k) => ["temperature_2m", "cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "precipitation", "wind_speed_10m", "wind_gusts_10m", "is_day"]
+    .forEach((c) => { hourly[`${c}_${m}`] = temps.map(() => (c === "precipitation" ? 0 : 10 + 10 * k)); }));
+  const donnees = C.series({ hourly, utc_offset_seconds: 0 }, ["ecmwf_ifs", "icon_seamless"], new Date("2026-12-26T10:00:00Z"));
+  const t = texteLieu({ variables: ["nuages", "precipitations", "vent"] }, { nom: "Essai", alt: 5, donnees, jours: C.joursAffiches("2026-12-26", 0, 2) }, 0);
+  assert.match(t, /\(aujourd'hui\) \| 15 \(10 à 20\) \|/);
+  assert.equal(t.split("\n").filter((l) => l.startsWith("|")).length, 4);
+  assert.match(texteLieu({ variables: [] }, { nom: "Essai" }, 0), /indisponibles/);
+  assert.match(texteRiviere({ nom: "R", stations: [{ nom: "S", reperes: [] }] }, [null], null, 0), /Vigilance crues : indisponible[^]*mesure indisponible/);
+});

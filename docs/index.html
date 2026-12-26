@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="style.css?v=__VERSION__">
 </head>
 <body>
+<noscript><p>Les prévisions de cette page se chargent avec JavaScript. Les mêmes données en texte : <a href="previsions.txt">https://alexis-sk.github.io/Meteo/previsions.txt</a></p></noscript>
 <h1 id="titre">Météo</h1>
 <em id="maj">Chargement des prévisions…</em> <button type="button" id="actualiser">↻ Actualiser</button>
 <div class="links-block">
@@ -43,6 +44,7 @@
   Nuages : couverture totale, puis nuages bas et moyens (jusqu'à 8 km) et nuages hauts (voiles d'altitude). Les couches se superposent : leur somme peut dépasser le total. MET Nordic ne compte que dans le total.
   Seuils des pastilles (faible / fort) : nuages 20 / 40 points, précipitations 1 / 5 mm, rafales 15 / 30 km/h, température 2 / 4 °C. Des modèles d'accord entre eux peuvent se tromper ensemble. Au-delà de 4 jours, lire une tendance.
   Sources : <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0, valeurs agrégées), <a href="https://portail-api.meteofrance.fr/">Météo-France</a> et <a href="https://www.infoclimat.fr/opendata/">Infoclimat</a> (mesures, Licence Ouverte 2.0), <a href="https://hubeau.eaufrance.fr/page/api-hydrometrie">Hub'Eau</a> et <a href="https://www.vigicrues.gouv.fr/">Vigicrues</a> (Licence Ouverte 2.0).
+  <a href="previsions.txt">Version texte</a>, mise à jour toutes les heures.
 </footer>
 <script type="module" src="app.js?v=__VERSION__"></script>
 </body>

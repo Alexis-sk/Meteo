@@ -66,6 +66,12 @@ jobs:
             git pull --rebase -X theirs origin main && git push || { git rebase --abort 2>/dev/null || true; echo "::warning::Enregistrement reporté à la prochaine exécution"; }
           fi
 
+      # Recréée à chaque publication, jamais enregistrée dans le dépôt. Un échec ne bloque pas la page.
+      - name: Version texte
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node texte.mjs
+
       # Après l'enregistrement : ces remplacements ne concernent que la page publiée.
       - name: Numéro de version
         run: |
