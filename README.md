@@ -34,7 +34,7 @@ Compléter `docs/lieux.json` : `nom`, `lat`, `lon`, `alt` (en mètres), dans un 
 
 ## Version texte
 
-[previsions.txt](https://alexis-sk.github.io/Meteo/previsions.txt) reprend les tableaux de la page, déjà calculés, pour les outils qui n'exécutent pas de JavaScript. `texte.mjs` la recrée à chaque publication, avec les mêmes calculs que la page.
+[previsions.txt](https://alexis-sk.github.io/Meteo/previsions.txt) reprend les tableaux de la page, déjà calculés, pour les outils qui n'exécutent pas de JavaScript. `texte.mjs` la recrée à chaque publication, avec les mêmes calculs que la page. Si Open-Meteo refuse la demande (limite par adresse IP, partagée entre les serveurs de GitHub), les dernières prévisions publiées sont gardées 24 h, avec leur heure.
 
 ## Tests
 
