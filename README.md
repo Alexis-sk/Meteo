@@ -8,6 +8,8 @@ Page statique qui compare plusieurs modèles météo pour une liste de lieux, av
 
 - **Mesures** : stations [Météo-France](https://portail-api.meteofrance.fr/), relevées toutes les heures par `meteofrance.py`. Demande un secret GitHub `METEOFRANCE_KEY` (abonnement « Données d'observation », v2). Pour suivre une station, ajouter son identifiant dans `station` à un lieu.
 
+- **Historique** : `historique.py` ajoute chaque jour à `historique/<station>-<mois>.csv` les mesures de la veille et ce que chaque modèle prévoyait 1 jour (`_j1`) et 2 jours (`_j2`) avant. Heures en UTC, températures en °C, précipitations en mm.
+
 Cette page ne remplace pas les services officiels en cas de crue ou de danger météo.
 
 ## Ajouter un lieu
@@ -26,7 +28,7 @@ Compléter `docs/lieux.json` : `nom`, `lat`, `lon`, `alt` (en mètres), dans un 
 ## Tests
 
 ```
-python3 -m unittest tests/test_vigicrues.py tests/test_meteofrance.py
+python3 -m unittest tests/test_vigicrues.py tests/test_meteofrance.py tests/test_historique.py
 node --test tests/calcul.test.mjs
 ```
 

@@ -25,7 +25,7 @@ jobs:
 
       - name: Tests
         run: |
-          python3 -m unittest tests/test_vigicrues.py tests/test_meteofrance.py
+          python3 -m unittest tests/test_vigicrues.py tests/test_meteofrance.py tests/test_historique.py
           node --test tests/calcul.test.mjs
 
       - name: Relais Vigicrues
@@ -36,6 +36,9 @@ jobs:
           METEOFRANCE_KEY: ${{ secrets.METEOFRANCE_KEY }}
         run: python3 meteofrance.py
 
+      - name: Historique prévu et mesuré
+        run: python3 historique.py
+
       # Un enregistrement par bulletin (deux par jour) ou toutes les 10 h suffit : l'API redonne les dernières 24 h.
       - name: Enregistrer le bulletin et les mesures
         run: |
@@ -43,6 +46,7 @@ jobs:
           ancien=$(git show HEAD:docs/data/vigilance.json 2>/dev/null | jq -c "$champs" || true)
           nouveau=$(jq -c "$champs" docs/data/vigilance.json 2>/dev/null || true)
           vieux=0
+          [ -n "$(git status --porcelain historique)" ] && vieux=1
           for f in docs/data/station-*.json; do
             [ -e "$f" ] || continue
             heure=$(git show "HEAD:$f" 2>/dev/null | jq -r '.mesures | keys | max' || true)
@@ -51,7 +55,7 @@ jobs:
           if { [ -n "$nouveau" ] && [ "$ancien" != "$nouveau" ]; } || [ "$vieux" = 1 ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add docs/data
+            git add docs/data $(ls -d historique 2>/dev/null)
             git commit -m "Données : bulletin de vigilance et mesures"
             git pull --rebase origin main
             git push
