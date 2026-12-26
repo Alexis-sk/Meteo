@@ -135,7 +135,7 @@ function tracerPrevision(el, groupe, lieu) {
     if (h % pas === 0 && x(k) < L - 10) g += `<text x="${x(k)}" y="${H - 5}" text-anchor="middle" class="t">${h} h</text>`;
   });
   for (const [v, nom, y0, h] of pistes) {
-    const maxi = Math.max(0, ...s[v].map((q) => q?.max ?? 0));
+    const maxi = Math.max(0, ...s[v].map((q) => q?.max ?? 0), ...(v === "rafales" && mesures ? idx.map((i) => mesures[i]?.rafales ?? 0) : []));
     const top = v === "nuages" ? 100 : v === "precipitations" ? Math.max(2, Math.ceil(maxi)) : Math.max(40, Math.ceil(maxi / 20) * 20);
     const y = (q) => y0 + h - (Math.min(q, top) / top) * h;
     const pts = (serie, cle) => serie.map((q, k) => (q ? [x(k), y(q[cle])] : null));
@@ -150,6 +150,8 @@ function tracerPrevision(el, groupe, lieu) {
       const c = v === "nuages" ? "#5b6b80" : "#c2410c";
       g += `<path d="${bande(pts(s[v], "max"), pts(s[v], "min"))}" fill="${c}" opacity=".2"/><path d="${chemin(pts(s[v], "mediane"))}" fill="none" stroke="${c}" stroke-width="2"/>`;
       if (v === "rafales") g += `<path d="${chemin(pts(s.vent, "mediane"))}" fill="none" stroke="#003366" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      if (v === "rafales" && mesures) for (const [c2, style] of [["rafales", ""], ["vent", 'stroke-dasharray="4 3"']])
+        g += `<path d="${chemin(idx.map((i, k) => (mesures[i]?.[c2] == null ? null : [x(k), y(mesures[i][c2])])))}" fill="none" stroke="#8e24aa" stroke-width="2" ${style}/>`;
     }
   }
   if (lieu.station) {
@@ -170,7 +172,7 @@ function tracerPrevision(el, groupe, lieu) {
   el.innerHTML = `<svg viewBox="0 0 ${L} ${H}" height="${H}" role="img" aria-label="Évolution horaire à ${esc(lieu.nom)}"><style>.t{font:11px sans-serif;fill:#555}.b{font-weight:700;fill:#003366}</style>${g}<line class="curseur" y1="16" y2="${H - 20}" stroke="#333" opacity="0"/></svg><p class="lecture"></p>`;
   const texte = (k) => {
     const m = (v) => s[v][k]?.mediane;
-    return `${jourCourt(d.temps[idx[k]].slice(0, 10))} ${d.temps[idx[k]].slice(11, 13)} h : ${nb(m("temperature"))} °C, nuages ${nb(m("nuages"))} %, pluie ${pluie(m("precipitations"))} mm${vent ? `, vent ${nb(m("vent"))} et rafales ${nb(m("rafales"))} km/h` : ""}${mesures?.[idx[k]] ? ` — mesuré : ${nb(mesures[idx[k]].temperature, 1)} °C, pluie ${pluie(mesures[idx[k]].precipitations)} mm` : ""}`;
+    return `${jourCourt(d.temps[idx[k]].slice(0, 10))} ${d.temps[idx[k]].slice(11, 13)} h : ${nb(m("temperature"))} °C, nuages ${nb(m("nuages"))} %, pluie ${pluie(m("precipitations"))} mm${vent ? `, vent ${nb(m("vent"))} et rafales ${nb(m("rafales"))} km/h` : ""}${mesures?.[idx[k]] ? ` — mesuré : ${nb(mesures[idx[k]].temperature, 1)} °C${mesures[idx[k]].precipitations != null ? `, pluie ${pluie(mesures[idx[k]].precipitations)} mm` : ""}${mesures[idx[k]].vent != null ? `, vent ${nb(mesures[idx[k]].vent)} et rafales ${nb(mesures[idx[k]].rafales)} km/h` : ""}` : ""}`;
   };
   survol(el.querySelector("svg"), el.querySelector(".lecture"), n, x, texte, vent ? "Trait : médiane. Bande : écart entre modèles. Vent : rafales en orange, vent moyen en pointillé (km/h)." : "Trait : médiane. Bande : écart entre modèles.");
 }
@@ -238,7 +240,7 @@ function blocStation(lieu, maintenant) {
     m.temperature != null && `<strong>${nb(m.temperature, 1)} °C</strong>`, m.precipitations != null && `pluie ${pluie(m.precipitations)} mm en 1 h`,
     m.neige != null && `neige au sol ${nb(m.neige)} cm`, m.vent != null && `vent ${nb(m.vent)} km/h${m.rafales != null ? `, rafales ${nb(m.rafales)}` : ""}`,
   ].filter(Boolean);
-  return `<p class="mesure"><strong>Mesuré ${heure(e.heure)} :</strong> ${infos.join(" · ")}<br><span class="fourchette">Station Météo-France. Non mesuré : ${[...e.absentes.map((v) => noms[v]), "nuages"].join(", ")} (modèles seulement).</span></p>`;
+  return `<p class="mesure"><strong>Mesuré ${heure(e.heure)} :</strong> ${infos.join(" · ")}<br><span class="fourchette">Station ${esc(lieu.reseau)}. Non mesuré : ${[...e.absentes.map((v) => noms[v]), "nuages"].join(", ")} (modèles seulement).</span></p>`;
 }
 
 async function previsions(groupe, maintenant) {

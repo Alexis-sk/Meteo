@@ -81,7 +81,7 @@ def main() -> int:
         print("::warning::Secret METEOFRANCE_KEY absent, relevé ignoré")
         return 0
     config = json.loads((DOCS / "lieux.json").read_text(encoding="utf-8"))
-    for lieu in (l for g in config["groupes"] for l in g["lieux"] if l.get("station")):
+    for lieu in (l for g in config["groupes"] for l in g["lieux"] if l.get("reseau") == "Météo-France"):
         relever(lieu["station"], cle, datetime.now(timezone.utc))
     return 0
 

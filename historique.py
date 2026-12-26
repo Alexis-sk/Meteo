@@ -9,16 +9,20 @@ from pathlib import Path
 
 URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
 RACINE = Path(__file__).parent
-VARIABLES = {"temperature": "temperature_2m", "precipitations": "precipitation"}
+VARIABLES = {"temperature": "temperature_2m", "precipitations": "precipitation", "vent": "wind_speed_10m", "rafales": "wind_gusts_10m"}
 AVANCES = (1, 2)
 
 
-def colonnes(modeles: list[str]) -> list[str]:
-    prevues = [f"{v}_{m}_j{a}" for v in VARIABLES for m in modeles for a in AVANCES]
-    return ["heure_utc", *(f"{v}_mesure" for v in VARIABLES), *prevues]
+def variables_mesurees(mesures: dict) -> list[str]:
+    return [v for v in VARIABLES if any(m.get(v) is not None for m in mesures.values())]
 
 
-def lignes(mesures: dict, prevu: dict, modeles: list[str], jour: str) -> list[dict]:
+def colonnes(modeles: list[str], variables: list[str]) -> list[str]:
+    prevues = [f"{v}_{m}_j{a}" for v in variables for m in modeles for a in AVANCES]
+    return ["heure_utc", *(f"{v}_mesure" for v in variables), *prevues]
+
+
+def lignes(mesures: dict, prevu: dict, modeles: list[str], jour: str, variables: list[str]) -> list[dict]:
     """Une ligne par heure mesurée du jour (UTC)."""
     position = {t: i for i, t in enumerate(prevu["time"])}
     resultat = []
@@ -26,8 +30,9 @@ def lignes(mesures: dict, prevu: dict, modeles: list[str], jour: str) -> list[di
         i = position.get(heure[:16])
         if i is None:
             continue
-        ligne = {"heure_utc": heure, **{f"{v}_mesure": mesures[heure].get(v) for v in VARIABLES}}
-        for v, champ in VARIABLES.items():
+        ligne = {"heure_utc": heure, **{f"{v}_mesure": mesures[heure].get(v) for v in variables}}
+        for v in variables:
+            champ = VARIABLES[v]
             for m in modeles:
                 for a in AVANCES:
                     serie = prevu.get(f"{champ}_previous_day{a}_{m}")
@@ -44,10 +49,10 @@ def jours_a_archiver(mesures: dict, archives: set[str], maintenant: datetime) ->
     return [j for j in jours if j not in archives and any(h.startswith(j) for h in mesures)]
 
 
-def previsions(lieu: dict, modeles: list[str], jour: str) -> dict:
+def previsions(lieu: dict, modeles: list[str], jour: str, variables: list[str]) -> dict:
     q = {"latitude": lieu["lat"], "longitude": lieu["lon"], "elevation": lieu["alt"], "timezone": "GMT",
          "start_date": jour, "end_date": jour, "models": ",".join(modeles),
-         "hourly": ",".join(f"{c}_previous_day{a}" for c in VARIABLES.values() for a in AVANCES)}
+         "hourly": ",".join(f"{c}_previous_day{a}" for c in map(VARIABLES.get, variables) for a in AVANCES)}
     with urllib.request.urlopen(f"{URL}?{urllib.parse.urlencode(q)}", timeout=30) as r:
         return json.load(r)["hourly"]
 
@@ -57,18 +62,19 @@ def archiver(lieu: dict, modeles: list[str], maintenant: datetime) -> None:
     if not source.exists():
         return
     mesures = json.loads(source.read_text(encoding="utf-8"))["mesures"]
+    variables = variables_mesurees(mesures)
     dossier = RACINE / "historique"
     archives = set()
     for f in dossier.glob(f"{lieu['station']}-*.csv"):
         with f.open(encoding="utf-8", newline="") as flux:
             archives |= {l["heure_utc"][:10] for l in csv.DictReader(flux)}
     for jour in jours_a_archiver(mesures, archives, maintenant):
-        nouvelles = lignes(mesures, previsions(lieu, modeles, jour), modeles, jour)
+        nouvelles = lignes(mesures, previsions(lieu, modeles, jour, variables), modeles, jour, variables)
         if not nouvelles:
             continue
         dossier.mkdir(exist_ok=True)
         fichier = dossier / f"{lieu['station']}-{jour[:7]}.csv"
-        existantes, entete = [], colonnes(modeles)
+        existantes, entete = [], colonnes(modeles, variables)
         if fichier.exists():
             with fichier.open(encoding="utf-8", newline="") as flux:
                 lecteur = csv.DictReader(flux)

@@ -6,9 +6,9 @@ Page statique qui compare plusieurs modèles météo pour une liste de lieux, av
 - **Rivière** : [Hub'Eau](https://hubeau.eaufrance.fr/page/api-hydrometrie), appelé par le navigateur.
 - **Vigilance crues** : [Vigicrues](https://www.vigicrues.gouv.fr/), relayé toutes les heures par `vigicrues.py`. Au-delà de 6 h sans relevé, la page affiche « Indisponible ».
 
-- **Mesures** : stations [Météo-France](https://portail-api.meteofrance.fr/), relevées toutes les heures par `meteofrance.py`. Demande un secret GitHub `METEOFRANCE_KEY` (abonnement « Données d'observation », v2). Pour suivre une station, ajouter son identifiant dans `station` à un lieu.
+- **Mesures** : stations [Météo-France](https://portail-api.meteofrance.fr/), relevées toutes les heures par `meteofrance.py`, et [Infoclimat](https://www.infoclimat.fr/opendata/) pour le sommet du Ventoux, dont le fichier `docs/data/station-VENTOUX.json` est déposé par un collecteur externe. Demande un secret GitHub `METEOFRANCE_KEY` (abonnement « Données d'observation », v2). Pour suivre une station, ajouter à un lieu son identifiant (`station`) et `"reseau": "Météo-France"`.
 
-- **Historique** : `historique.py` ajoute chaque jour à `historique/<station>-<mois>.csv` les mesures de la veille et ce que chaque modèle prévoyait 1 jour (`_j1`) et 2 jours (`_j2`) avant. Heures en UTC, températures en °C, précipitations en mm.
+- **Historique** : `historique.py` ajoute chaque jour à `historique/<station>-<mois>.csv` les mesures de la veille et ce que chaque modèle prévoyait 1 jour (`_j1`) et 2 jours (`_j2`) avant. Heures en UTC, températures en °C, précipitations en mm, vent en km/h.
 
 Cette page ne remplace pas les services officiels en cas de crue ou de danger météo.
 
@@ -34,4 +34,4 @@ node --test tests/calcul.test.mjs
 
 ## Licences des données
 
-Open-Meteo : CC BY 4.0. Hub'Eau, Météo-France et Vigicrues : Licence Ouverte 2.0.
+Open-Meteo : CC BY 4.0. Hub'Eau, Infoclimat, Météo-France et Vigicrues : Licence Ouverte 2.0.

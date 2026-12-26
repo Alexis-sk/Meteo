@@ -18,10 +18,10 @@
       "weekends": 2,
       "historique_jours": 2,
       "modeles": ["meteofrance_seamless", "icon_seamless", "ecmwf_ifs", "gfs_seamless"],
-      "note": "Les courbes des deux jours passés sont des valeurs de modèles. En violet, au Mont Serein : les mesures de la station Météo-France. Les modèles lissent le relief : le vent réel au sommet peut être nettement plus fort. Les mesures du sommet ne sont pas encore intégrées.",
+      "note": "Les courbes des deux jours passés sont des valeurs de modèles. En violet : les mesures des stations (sommet : Infoclimat, Mont Serein : Météo-France). Les modèles lissent le relief : le vent réel au sommet peut être nettement plus fort.",
       "lieux": [
-        { "nom": "Sommet du Ventoux", "lat": 44.1746, "lon": 5.279, "alt": 1910 },
-        { "nom": "Mont Serein", "lat": 44.1807, "lon": 5.2558, "alt": 1445, "station": "84015002" }
+        { "nom": "Sommet du Ventoux", "lat": 44.1746, "lon": 5.279, "alt": 1910, "station": "VENTOUX", "reseau": "Infoclimat" },
+        { "nom": "Mont Serein", "lat": 44.1807, "lon": 5.2558, "alt": 1445, "station": "84015002", "reseau": "Météo-France" }
       ]
     },
     {
