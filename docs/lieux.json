@@ -31,6 +31,7 @@
       "historique_jours": 0,
       "modeles": ["dmi_seamless", "ecmwf_ifs", "icon_seamless", "gfs_seamless"],
       "lieux": [
+        { "nom": "Grindavík", "lat": 63.83849, "lon": -22.43931, "alt": 5 },
         { "nom": "Garður", "lat": 64.07055, "lon": -22.6513, "alt": 5 },
         { "nom": "Sandgerði", "lat": 64.03762, "lon": -22.70799, "alt": 12 }
       ]
@@ -42,6 +43,7 @@
       "historique_jours": 0,
       "modeles": ["metno_seamless", "ecmwf_ifs", "icon_seamless", "gfs_seamless"],
       "lieux": [
+        { "nom": "Tromsø", "lat": 69.6489, "lon": 18.95508, "alt": 10 },
         { "nom": "Sommarøy", "lat": 69.63356, "lon": 18.00728, "alt": 5 },
         { "nom": "Tromvik", "lat": 69.77702, "lon": 18.39896, "alt": 5 }
       ]

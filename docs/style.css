@@ -51,7 +51,7 @@ button.dot::after { content: ""; position: absolute; inset: -11px; }
 .dot:focus-visible { outline: 2px solid #9db8e0; outline-offset: 2px; }
 .legend .dot { cursor: default; margin-left: 6px; }
 .tip { font-size: .82rem; color: #444; background: #f3f6fb; border-radius: 6px; padding: 6px 10px; margin: 8px 0 0; min-height: 2.2em; }
-.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr)); gap: 16px; margin-top: 10px; }
+.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 540px), calc(50% - 8px)), 1fr)); gap: 16px; margin-top: 10px; }
 .carte { border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 0; background: #fff; }
 .tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
 .maintenant { font-size: .92rem; }
