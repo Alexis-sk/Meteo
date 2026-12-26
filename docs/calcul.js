@@ -79,6 +79,7 @@ export function series(reponse, modeles, maintenant) {
   const jour = Object.values(lire("is_day"));
   return {
     temps: h.time,
+    decalage: reponse.utc_offset_seconds,
     i0,
     jour: h.time.map((_, i) => jour.map((s) => s[i]).find((v) => v != null) ?? 1),
     series: {
@@ -161,6 +162,20 @@ export function variation(serie, heures) {
   const cible = fin.t - heures * 3600e3;
   const ref = serie.reduce((a, b) => (Math.abs(b.t - cible) < Math.abs(a.t - cible) ? b : a));
   return Math.abs(ref.t - cible) > 3600e3 ? null : fin.v - ref.v;
+}
+
+// Mesures d'une station (clés horaires UTC) alignées sur les heures locales des prévisions.
+export function alignerMesures(donnees, mesures) {
+  const local = Object.fromEntries(Object.entries(mesures).map(([h, m]) => [heureLocale(new Date(h), donnees.decalage), m]));
+  return donnees.temps.map((t) => local[t] || null);
+}
+
+// Dernière mesure, écartée au-delà de 6 h ; « absentes » liste ce que la station ne mesure jamais.
+export function etatStation(fichier, maintenant) {
+  const mesures = fichier?.mesures || {}, heures = Object.keys(mesures).sort(), heure = heures[heures.length - 1];
+  if (!heure) return { disponible: false };
+  const absentes = ["temperature", "precipitations", "neige", "vent"].filter((v) => heures.every((h) => mesures[h][v] == null));
+  return { disponible: maintenant - Date.parse(heure) <= 6 * 3600e3, heure, mesure: mesures[heure], mesures, absentes };
 }
 
 export const VIGILANCE = { 1: "Vert", 2: "Jaune", 3: "Orange", 4: "Rouge" };

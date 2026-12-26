@@ -50,6 +50,7 @@ button.dot::after { content: ""; position: absolute; inset: -11px; }
 .carte { border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 0; background: #fff; }
 .tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
 .maintenant { font-size: .92rem; }
+.mesure { margin: 8px 0 0; padding: 6px 10px; border-left: 4px solid #8e24aa; background: #faf3fc; font-size: .9rem; line-height: 1.4; }
 .graphe { margin-top: 8px; position: relative; }
 .graphe svg { display: block; width: 100%; touch-action: pan-y; }
 .lecture { font-size: .82rem; color: #444; min-height: 1.4em; margin: 4px 0 0; font-variant-numeric: tabular-nums; }

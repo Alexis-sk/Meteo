@@ -65,3 +65,13 @@ test("aperçu sur sept jours", () => {
   assert.equal(s.length, 7);
   assert.deepEqual(s[6], { jour: "2027-01-01", ecart: 6 });
 });
+
+test("mesures : alignement local, mesures absentes et ancienneté", () => {
+  const m = { "2026-12-26T09:00:00Z": { temperature: 7.2, precipitations: 0, neige: null, vent: null } };
+  const d = { temps: ["2026-12-26T09:00", "2026-12-26T10:00"], decalage: 3600 };
+  assert.deepEqual(C.alignerMesures(d, m), [null, m["2026-12-26T09:00:00Z"]]);
+  const e = C.etatStation({ mesures: m }, Date.parse("2026-12-26T10:00:00Z"));
+  assert.deepEqual([e.disponible, e.absentes], [true, ["neige", "vent"]]);
+  assert.equal(C.etatStation({ mesures: m }, Date.parse("2026-12-26T16:00:00Z")).disponible, false);
+  assert.equal(C.etatStation(null, Date.now()).disponible, false);
+});

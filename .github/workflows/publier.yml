@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "23 * * * *"   # relais Vigicrues, en UTC
+    - cron: "23 * * * *"   # relais Vigicrues et stations, en UTC
   workflow_dispatch:
 
 permissions:
@@ -25,22 +25,34 @@ jobs:
 
       - name: Tests
         run: |
-          python3 -m unittest tests/test_vigicrues.py
+          python3 -m unittest tests/test_vigicrues.py tests/test_meteofrance.py
           node --test tests/calcul.test.mjs
 
       - name: Relais Vigicrues
         run: python3 vigicrues.py
 
-      - name: Enregistrer un nouveau bulletin
+      - name: Mesures des stations
+        env:
+          METEOFRANCE_KEY: ${{ secrets.METEOFRANCE_KEY }}
+        run: python3 meteofrance.py
+
+      # Un enregistrement par bulletin (deux par jour) ou toutes les 10 h suffit : l'API redonne les dernières 24 h.
+      - name: Enregistrer le bulletin et les mesures
         run: |
           champs='{bulletin, troncons}'
           ancien=$(git show HEAD:docs/data/vigilance.json 2>/dev/null | jq -c "$champs" || true)
           nouveau=$(jq -c "$champs" docs/data/vigilance.json 2>/dev/null || true)
-          if [ -n "$nouveau" ] && [ "$ancien" != "$nouveau" ]; then
+          vieux=0
+          for f in docs/data/station-*.json; do
+            [ -e "$f" ] || continue
+            heure=$(git show "HEAD:$f" 2>/dev/null | jq -r '.mesures | keys | max' || true)
+            [ $(( $(date +%s) - $(date -d "${heure:-1970-01-01}" +%s) )) -gt 36000 ] && vieux=1
+          done
+          if { [ -n "$nouveau" ] && [ "$ancien" != "$nouveau" ]; } || [ "$vieux" = 1 ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add docs/data/vigilance.json
-            git commit -m "Vigilance crues : nouveau bulletin"
+            git add docs/data
+            git commit -m "Données : bulletin de vigilance et mesures"
             git pull --rebase origin main
             git push
           fi

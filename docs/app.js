@@ -124,7 +124,8 @@ function tracerPrevision(el, groupe, lieu) {
   const s = Object.fromEntries(["temperature", "nuages", "precipitations", "vent", "rafales"].map((v) => [v, idx.map((i) => C.instant(d, v, i))]));
   const vent = groupe.variables.includes("vent");
   const pistes = [["nuages", "Nuages", 20, 54], ["precipitations", "Pluie", 88, 40]].concat(vent ? [["rafales", "Vent", 142, 58]] : []);
-  const H = (vent ? 200 : 128) + 20;
+  const mesures = lieu.station && lieu.releve?.mesures ? C.alignerMesures(d, lieu.releve.mesures) : null;
+  const yT = vent ? 218 : 146, hT = 56, H = (lieu.station ? yT + hT : vent ? 200 : 128) + 20;
   let g = "";
   idx.forEach((i, k) => { if (!d.jour[i] && k < n - 1) g += `<rect x="${x(k)}" y="16" width="${x(k + 1) - x(k) + 0.4}" height="${H - 36}" fill="#e3e9f3"/>`; });
   const pas = n > 60 ? 12 : L < 420 ? 12 : 6;
@@ -151,12 +152,25 @@ function tracerPrevision(el, groupe, lieu) {
       if (v === "rafales") g += `<path d="${chemin(pts(s.vent, "mediane"))}" fill="none" stroke="#003366" stroke-width="1.5" stroke-dasharray="4 3"/>`;
     }
   }
+  if (lieu.station) {
+    const m = (v) => idx.map((i) => mesures?.[i]?.[v] ?? null);
+    const T = m("temperature"), P = m("precipitations"), V = s.temperature.flatMap((q) => (q ? [q.min, q.max] : [])).concat(T.filter((q) => q != null));
+    const lo = Math.floor(Math.min(...V)), hi = Math.max(lo + 1, Math.ceil(Math.max(...V))), y = (q) => yT + hT - ((q - lo) / (hi - lo)) * hT;
+    const pts = (cle) => s.temperature.map((q, k) => (q ? [x(k), y(q[cle])] : null));
+    g += `<line x1="${G}" x2="${L - D}" y1="${yT + hT}" y2="${yT + hT}" stroke="#b9c6d8"/><text x="0" y="${yT + 9}" class="t b">Temp.</text><text x="0" y="${yT + 22}" class="t">${nb(hi)} °C</text><text x="0" y="${yT + hT}" class="t">${nb(lo)} °C</text>`;
+    if (lo < 0 && hi > 0) g += `<line x1="${G}" x2="${L - D}" y1="${y(0)}" y2="${y(0)}" stroke="#9db0c9" stroke-dasharray="2 3"/>`;
+    g += `<path d="${bande(pts("max"), pts("min"))}" fill="#5b6b80" opacity=".2"/><path d="${chemin(pts("mediane"))}" fill="none" stroke="#5b6b80" stroke-width="2"/>`;
+    g += `<path d="${chemin(T.map((q, k) => (q == null ? null : [x(k), y(q)])))}" fill="none" stroke="#8e24aa" stroke-width="2.5"/>`;
+    T.forEach((q, k) => { if (q != null) g += `<circle cx="${x(k)}" cy="${y(q)}" r="2" fill="#8e24aa"/>`; });
+    const top = Math.max(2, Math.ceil(Math.max(0, ...s.precipitations.map((q) => q?.max ?? 0))));
+    P.forEach((q, k) => { if (q) g += `<circle cx="${x(k)}" cy="${128 - (Math.min(q, top) / top) * 40}" r="3" fill="#8e24aa" stroke="#fff"/>`; });
+  }
   const ici = d.i0 - a;
   if (ici > 0) g += `<line x1="${x(ici)}" x2="${x(ici)}" y1="4" y2="${H - 20}" stroke="#0066cc" stroke-width="2"/><text x="${x(ici) - 4}" y="27" text-anchor="end" class="t b">passé</text>`;
   el.innerHTML = `<svg viewBox="0 0 ${L} ${H}" height="${H}" role="img" aria-label="Évolution horaire à ${esc(lieu.nom)}"><style>.t{font:11px sans-serif;fill:#555}.b{font-weight:700;fill:#003366}</style>${g}<line class="curseur" y1="16" y2="${H - 20}" stroke="#333" opacity="0"/></svg><p class="lecture"></p>`;
   const texte = (k) => {
     const m = (v) => s[v][k]?.mediane;
-    return `${jourCourt(d.temps[idx[k]].slice(0, 10))} ${d.temps[idx[k]].slice(11, 13)} h : ${nb(m("temperature"))} °C, nuages ${nb(m("nuages"))} %, pluie ${pluie(m("precipitations"))} mm${vent ? `, vent ${nb(m("vent"))} et rafales ${nb(m("rafales"))} km/h` : ""}`;
+    return `${jourCourt(d.temps[idx[k]].slice(0, 10))} ${d.temps[idx[k]].slice(11, 13)} h : ${nb(m("temperature"))} °C, nuages ${nb(m("nuages"))} %, pluie ${pluie(m("precipitations"))} mm${vent ? `, vent ${nb(m("vent"))} et rafales ${nb(m("rafales"))} km/h` : ""}${mesures?.[idx[k]] ? ` — mesuré : ${nb(mesures[idx[k]].temperature, 1)} °C, pluie ${pluie(mesures[idx[k]].precipitations)} mm` : ""}`;
   };
   survol(el.querySelector("svg"), el.querySelector(".lecture"), n, x, texte, vent ? "Trait : médiane. Bande : écart entre modèles. Vent : rafales en orange, vent moyen en pointillé (km/h)." : "Trait : médiane. Bande : écart entre modèles.");
 }
@@ -216,12 +230,26 @@ async function riviere(config) {
   });
 }
 
+function blocStation(lieu, maintenant) {
+  const e = C.etatStation(lieu.releve, maintenant);
+  if (!e.disponible) return `<p class="mesure"><strong>Mesures de la station indisponibles</strong>${e.heure ? ` (dernière : ${heure(e.heure)})` : ""}. Les valeurs ci-dessous viennent des modèles.</p>`;
+  const m = e.mesure, noms = { temperature: "température", precipitations: "précipitations", neige: "neige au sol", vent: "vent" };
+  const infos = [
+    m.temperature != null && `<strong>${nb(m.temperature, 1)} °C</strong>`, m.precipitations != null && `pluie ${pluie(m.precipitations)} mm en 1 h`,
+    m.neige != null && `neige au sol ${nb(m.neige)} cm`, m.vent != null && `vent ${nb(m.vent)} km/h${m.rafales != null ? `, rafales ${nb(m.rafales)}` : ""}`,
+  ].filter(Boolean);
+  return `<p class="mesure"><strong>Mesuré ${heure(e.heure)} :</strong> ${infos.join(" · ")}<br><span class="fourchette">Station Météo-France. Non mesuré : ${[...e.absentes.map((v) => noms[v]), "nuages"].join(", ")} (modèles seulement).</span></p>`;
+}
+
 async function previsions(groupe, maintenant) {
   const l = groupe.lieux, liste = (c) => l.map((x) => x[c]).join(",");
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${liste("lat")}&longitude=${liste("lon")}&elevation=${liste("alt")}`
     + "&hourly=temperature_2m,cloud_cover,precipitation,wind_speed_10m,wind_gusts_10m,sunshine_duration,is_day"
     + `&models=${groupe.modeles.join(",")}&timezone=auto&past_days=${groupe.historique_jours}&forecast_days=${groupe.weekends ? 16 : 8}`;
-  const r = [await json(url)].flat();
+  const [reponse] = await Promise.all([json(url), ...l.filter((x) => x.station).map(async (x) => {
+    x.releve = await json(`data/station-${encodeURIComponent(x.station)}.json?t=${maintenant.getTime()}`, { cache: "no-store" }).catch(() => null);
+  })]);
+  const r = [reponse].flat();
   l.forEach((lieu, i) => {
     lieu.donnees = C.series(r[i], groupe.modeles, maintenant);
     lieu.jours = C.joursAffiches(lieu.donnees.temps[lieu.donnees.i0].slice(0, 10), groupe.weekends);
@@ -238,7 +266,7 @@ function blocGroupe(groupe) {
     if (!lieu.donnees) { carte.innerHTML = `<h3>${esc(lieu.nom)}</h3><p>Prévisions indisponibles.</p>`; continue; }
     const m = (v) => C.instant(lieu.donnees, v, lieu.donnees.i0)?.mediane;
     const vent = groupe.variables.includes("vent") ? ` · 💨 ${nb(m("vent"))} km/h` : "";
-    carte.innerHTML = `<div class="tete"><h3>${esc(lieu.nom)}${lieu.alt >= 500 ? ` <span class="fourchette">${nb(lieu.alt)} m</span>` : ""}</h3><span class="maintenant">${lieu.donnees.temps[lieu.donnees.i0].slice(11, 13)} h : <strong>${nb(m("temperature"))} °C</strong> · nuages ${nb(m("nuages"))} %${vent}</span></div><div class="graphe"></div>${tableauJours(groupe, lieu, lieu.jours)}`;
+    carte.innerHTML = `<div class="tete"><h3>${esc(lieu.nom)}${lieu.alt >= 500 ? ` <span class="fourchette">${nb(lieu.alt)} m</span>` : ""}</h3><span class="maintenant">${lieu.donnees.temps[lieu.donnees.i0].slice(11, 13)} h : <strong>${nb(m("temperature"))} °C</strong> · nuages ${nb(m("nuages"))} %${vent}</span></div>${lieu.station ? blocStation(lieu, Date.now()) : ""}<div class="graphe"></div>${tableauJours(groupe, lieu, lieu.jours)}`;
     const zone = carte.querySelector(".graphe");
     dessins.set(zone, () => tracerPrevision(zone, groupe, lieu));
   }
