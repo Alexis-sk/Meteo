@@ -1,4 +1,4 @@
-import * as C from "./calcul.js";
+import * as C from "./calcul.js?v=__VERSION__";
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -337,9 +337,33 @@ addEventListener("resize", () => {
   attente = setTimeout(() => dessins.forEach((f) => f()), 150);
 });
 
+// Le navigateur garde les fichiers en cache : on compare la version affichée à celle publiée, et on recharge si elle a changé.
+const VERSION = "__VERSION__";
+async function nouvelleVersion() {
+  if (VERSION.startsWith("__")) return false; // exécution locale, sans publication
+  const publiee = await fetch(`version.txt?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).then((t) => t.trim()).catch(() => "");
+  if (!/^[0-9a-f]{12}$/.test(publiee) || publiee === VERSION) return false;
+  try { // une seule tentative par version, pour ne jamais boucler
+    if (sessionStorage.getItem("version") === publiee) return false;
+    sessionStorage.setItem("version", publiee);
+  } catch { return false; }
+  await fetch(location.href, { cache: "reload" }).catch(() => {});
+  location.reload();
+  return true;
+}
+
 const lancer = () => charger().catch(() => signaler("Chargement impossible. Nouvel essai conseillé dans quelques minutes."));
 let dernier = Date.now();
-const siAncien = () => { if (!document.hidden && Date.now() - dernier > 30 * 60e3) { dernier = Date.now(); lancer(); } };
+const siAncien = () => { if (!document.hidden && Date.now() - dernier > 30 * 60e3) { dernier = Date.now(); nouvelleVersion().then((n) => n || lancer()); } };
 setInterval(siAncien, 60e3);
 document.addEventListener("visibilitychange", siAncien);
+$("#actualiser").addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  b.disabled = true;
+  dernier = Date.now();
+  try { sessionStorage.removeItem("version"); } catch { /* stockage indisponible */ }
+  if (!(await nouvelleVersion())) await lancer();
+  b.disabled = false;
+});
+nouvelleVersion();
 lancer();
