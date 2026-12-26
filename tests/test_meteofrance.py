@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from meteofrance import convertir, heures_manquantes, recentes
+from meteofrance import convertir, etat, heures_manquantes, recentes
 
 MAINTENANT = datetime(2026, 12, 26, 10, 25, tzinfo=timezone.utc)
 
@@ -15,6 +15,13 @@ class Releve(unittest.TestCase):
     def test_heures(self):
         h = heures_manquantes({"2026-12-26T09:00:00Z": {}}, MAINTENANT)
         self.assertEqual((len(h), h[0], h[-1]), (23, "2026-12-26T10:00:00Z", "2026-12-25T11:00:00Z"))
+
+    def test_etat(self):
+        frais, vieux = {"2026-12-26T08:00:00Z": 1}, {"2026-12-25T08:00:00Z": 1}
+        self.assertEqual(etat(frais, ["URLError"], 0, MAINTENANT), "ok")
+        self.assertEqual(etat(frais, [403], 0, MAINTENANT), "refus")
+        self.assertEqual(etat(vieux, [], 0, MAINTENANT), "sans_mesure")
+        self.assertEqual(etat({}, ["URLError"], 0, MAINTENANT), "injoignable")
 
     def test_conservation(self):
         r = recentes({"2026-12-24T08:00:00Z": 1, "2026-12-24T09:00:00Z": 2, "2026-12-26T10:00:00Z": 3}, MAINTENANT)

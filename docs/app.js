@@ -10,6 +10,10 @@ const FORMATS = {
 };
 const jourCourt = (j) => new Date(j + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 const heure = (t) => new Date(t).toLocaleString("fr-FR", { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+const sources = new Map(); // nom -> [bon, texte], affiché sur la ligne « Capteurs »
+function afficherSources() {
+  $("#sources").innerHTML = [...sources].map(([nom, [bon, texte]]) => `<span class="source"><span class="dot agr-${bon ? "bon" : "faible"}"></span>${esc(nom)} : ${esc(texte)}</span>`).join("");
+}
 const dessins = new Map(); // élément -> fonction de tracé, rejouée au redimensionnement
 const erreurs = new Set();
 
@@ -210,6 +214,12 @@ async function riviere(config) {
     ...config.stations.map((s) => json(`https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite=${encodeURIComponent(s.code)}&date_debut_obs=${depuis}&size=5000&fields=date_obs,resultat_obs,grandeur_hydro`).then((r) => C.hydro(r.data)).catch(() => null)),
   ]);
   const v = C.etatVigilance(fichier, maintenant);
+  config.stations.forEach((s, i) => {
+    const h = stations[i]?.H.at(-1), bon = !!h && maintenant - h.t <= 6 * 3600e3;
+    sources.set(s.nom.split(" (")[0], [bon, bon ? "OK" : "sans mesure"]);
+  });
+  sources.set("Vigicrues", [v.disponible, v.disponible ? "OK" : "sans relevé"]);
+  afficherSources();
   const badges = v.disponible
     ? v.troncons.map((t) => `<span>${esc(t.nom)}</span> <span class="badge v-${t.couleur || "inconnu"}">${t.couleur || "Indisponible"}</span>`).join(" ")
       + `<span class="note">Bulletin du ${heure(fichier.bulletin)}, relevé ${heure(fichier.releve)}</span>`
@@ -234,7 +244,17 @@ async function riviere(config) {
 
 function blocStation(lieu, maintenant) {
   const e = C.etatStation(lieu.releve, maintenant);
-  if (!e.disponible) return `<p class="mesure"><strong>Mesures de la station indisponibles</strong>${e.heure ? ` (dernière : ${heure(e.heure)})` : ""}. Les valeurs ci-dessous viennent des modèles.</p>`;
+  if (!e.disponible) {
+    const f = lieu.releve, derniere = f?.derniere || e.heure, reseau = esc(lieu.reseau);
+    const cause = {
+      muet: `<strong>Capteur muet :</strong> ${reseau} répond, mais sans mesure ${derniere ? `depuis ${heure(derniere)}` : "récente"}.`,
+      refus: `<strong>Collecte refusée</strong> par ${reseau} : accès à vérifier.`,
+      injoignable: `<strong>${reseau} ne répond pas.</strong>`,
+      arret: `<strong>Collecte arrêtée :</strong> aucun contrôle depuis ${heure(f?.verifie)}.`,
+      inconnu: "<strong>Mesures indisponibles :</strong> état du capteur inconnu.",
+    }[C.etatCollecte(f, maintenant)] || "<strong>Mesures indisponibles.</strong>";
+    return `<p class="mesure panne">${cause} <span class="fourchette">${f?.verifie ? `Contrôlé ${heure(f.verifie)}. ` : ""}Les valeurs ci-dessous viennent des modèles.</span></p>`;
+  }
   const m = e.mesure, noms = { temperature: "température", precipitations: "précipitations", neige: "neige au sol", vent: "vent" };
   const infos = [
     m.temperature != null && `<strong>${nb(m.temperature, 1)} °C</strong>`, m.precipitations != null && `pluie ${pluie(m.precipitations)} mm en 1 h`,
@@ -290,6 +310,12 @@ async function charger() {
   await Promise.all(config.groupes.map((g) => previsions(g, maintenant).catch(() => signaler(`Prévisions indisponibles pour ${g.nom}.`))));
   $("#groupes").replaceChildren(...config.groupes.map(blocGroupe));
   apercu(config.groupes);
+  const libelles = { ok: "OK", muet: "capteur muet", refus: "accès refusé", injoignable: "réseau injoignable", arret: "collecte arrêtée", inconnu: "état inconnu" };
+  for (const l of config.groupes.flatMap((g) => g.lieux).filter((x) => x.station)) {
+    const code = C.etatCollecte(l.releve, Date.now());
+    sources.set(l.nom, [code === "ok", libelles[code]]);
+  }
+  afficherSources();
   tracer();
   $("#maj").textContent = `Chargé le ${maintenant.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" })} (heure de Paris), actualisé toutes les 30 minutes`;
   await eau;

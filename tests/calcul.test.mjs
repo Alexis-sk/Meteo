@@ -75,3 +75,14 @@ test("mesures : alignement local, mesures absentes et ancienneté", () => {
   assert.equal(C.etatStation({ mesures: m }, Date.parse("2026-12-26T16:00:00Z")).disponible, false);
   assert.equal(C.etatStation(null, Date.now()).disponible, false);
 });
+
+test("état de la collecte", () => {
+  const t = Date.parse("2026-12-26T10:00:00Z"), v = "2026-12-26T09:12:00Z";
+  const e = (f) => C.etatCollecte(f, t);
+  assert.equal(e({ etat: "ok", verifie: v, mesures: { "2026-12-26T09:00:00Z": { vent: 1 } } }), "ok");
+  assert.equal(e({ etat: "ok", verifie: v, mesures: {} }), "muet");
+  assert.equal(e({ etat: "sans_mesure", verifie: v, mesures: {} }), "muet");
+  assert.equal(e({ etat: "refus", verifie: v, mesures: {} }), "refus");
+  assert.equal(e({ etat: "ok", verifie: "2026-12-26T01:00:00Z", mesures: {} }), "arret");
+  assert.equal(e(null), "inconnu");
+});

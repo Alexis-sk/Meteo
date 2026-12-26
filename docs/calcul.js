@@ -178,6 +178,15 @@ export function etatStation(fichier, maintenant) {
   return { disponible: maintenant - Date.parse(heure) <= 6 * 3600e3, heure, mesure: mesures[heure], mesures, absentes };
 }
 
+// État de la collecte d'une station : ok, muet, refus, injoignable, arret (plus de contrôle depuis 8 h) ou inconnu.
+export function etatCollecte(fichier, maintenant) {
+  const age = (maintenant - Date.parse(fichier?.verifie)) / 3600e3;
+  if (!(age >= -0.2)) return "inconnu";
+  if (age > 8) return "arret";
+  const e = { ok: "ok", sans_mesure: "muet", refus: "refus", injoignable: "injoignable" }[fichier.etat] ?? "inconnu";
+  return e === "ok" && !etatStation(fichier, maintenant).disponible ? "muet" : e;
+}
+
 export const VIGILANCE = { 1: "Vert", 2: "Jaune", 3: "Orange", 4: "Rouge" };
 
 // Jamais de couleur si le relevé est absent, illisible ou a plus de 6 h.

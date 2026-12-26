@@ -51,6 +51,10 @@ button.dot::after { content: ""; position: absolute; inset: -11px; }
 .tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
 .maintenant { font-size: .92rem; }
 .mesure { margin: 8px 0 0; padding: 6px 10px; border-left: 4px solid #8e24aa; background: #faf3fc; font-size: .9rem; line-height: 1.4; }
+.mesure.panne { border-left-color: #d64545; background: #fdf3f3; }
+#sources { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .92rem; }
+.source { white-space: nowrap; }
+.source .dot { cursor: default; }
 .graphe { margin-top: 8px; position: relative; }
 .graphe svg { display: block; width: 100%; touch-action: pan-y; }
 .lecture { font-size: .82rem; color: #444; min-height: 1.4em; margin: 4px 0 0; font-variant-numeric: tabular-nums; }

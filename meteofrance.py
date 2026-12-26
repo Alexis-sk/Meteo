@@ -40,6 +40,15 @@ def recentes(mesures: dict, maintenant: datetime) -> dict:
     return {h: mesures[h] for h in sorted(mesures) if h >= limite}
 
 
+def etat(mesures: dict, echecs: list, ajouts: int, maintenant: datetime) -> str:
+    if 401 in echecs or 403 in echecs:
+        return "refus"
+    recente = (maintenant - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if mesures and max(mesures) >= recente:
+        return "ok"
+    return "injoignable" if echecs and not ajouts else "sans_mesure"
+
+
 def appeler(station: str, heure: str, cle: str) -> list:
     q = urllib.parse.urlencode({"id_station": station, "date": heure, "format": "json"})
     requete = urllib.request.Request(f"{URL}?{q}", headers={"apikey": cle, "accept": "application/json"})
@@ -67,9 +76,9 @@ def relever(station: str, cle: str, maintenant: datetime) -> None:
         except Exception as e:
             echecs.append(type(e).__name__)
     mesures = recentes(mesures, maintenant)
-    if mesures:
-        sortie.parent.mkdir(parents=True, exist_ok=True)
-        sortie.write_text(json.dumps({"mesures": mesures}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    fichier = {"etat": etat(mesures, echecs, ajouts, maintenant), "verifie": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), "mesures": mesures}
+    sortie.parent.mkdir(parents=True, exist_ok=True)
+    sortie.write_text(json.dumps(fichier, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"Station {station} : {ajouts} heures ajoutées, {len(mesures)} conservées, échecs : {echecs}")
     if mesures:
         print("Dernière mesure :", max(mesures), mesures[max(mesures)])
