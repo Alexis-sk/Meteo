@@ -32,14 +32,14 @@ function cellule(s, variable) {
   const niveau = C.accord(s, variable);
   const detail = Object.entries(s.modeles).map(([m, v]) => `${C.MODELES[m] || m} ${f(v)}${unite}`).join(" · ");
   const libelle = { bon: "Écart faible", moyen: "Écart moyen", faible: "Écart fort", seul: "Un seul modèle" }[niveau];
-  const bornes = f(s.min) === f(s.max) ? "" : ` <span class="fourchette">${f(s.min)} à ${f(s.max)}</span>`;
-  return `<td><button type="button" class="dot agr-${niveau}" data-detail="${esc(detail)}" aria-label="${libelle}, voir chaque modèle" title="${esc(detail)}"></button>${f(s.mediane)}${unite}${bornes}</td>`;
+  const bornes = f(s.min) === f(s.max) ? "" : `<br><span class="fourchette">${f(s.min)} à ${f(s.max)}</span>`;
+  return `<td><button type="button" class="dot agr-${niveau}" data-detail="${esc(detail)}" aria-label="${libelle}, voir chaque modèle" title="${esc(detail)}"></button>${f(s.mediane)}${bornes}</td>`;
 }
 
 function tableauJours(groupe, lieu, jours) {
   const v = groupe.variables;
   const nuit = v.includes("nuit");
-  const colonnes = [
+  const mesures = [
     v.includes("soleil") && ["Soleil", "soleil", "soleil"],
     v.includes("nuages") && [nuit ? "Nuages 6–18 h" : "Nuages", "nuages", "nuages"],
     nuit && ["Nuages 18–6 h", "nuit", "nuages"],
@@ -47,12 +47,10 @@ function tableauJours(groupe, lieu, jours) {
     v.includes("vent") && ["Rafales", "rafales", "rafales"], v.includes("vent") && ["Vent max", "vent", "vent"],
     ["Mini", "tmin", "temperature"], ["Maxi", "tmax", "temperature"],
   ].filter(Boolean);
-  const lignes = jours.map(({ jour, ecart }) => {
-    const r = C.resumeJour(lieu.donnees, jour);
-    const nom = ["Aujourd'hui", "Demain"][ecart] || jourCourt(jour);
-    return `<tr><th scope="row">${esc(nom)}${ecart > 4 ? ' <span class="tendance">tendance</span>' : ""}</th>${colonnes.map(([, c, u]) => cellule(r[c], u)).join("")}</tr>`;
-  });
-  return `<div class="table-wrap"><table><thead><tr><th scope="col">Jour</th>${colonnes.map(([t]) => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${lignes.join("")}</tbody></table></div><p class="tip" hidden></p>`;
+  const resumes = jours.map(({ jour }) => C.resumeJour(lieu.donnees, jour));
+  const entete = jours.map(({ jour, ecart }) => `<th scope="col">${["Aujourd'hui", "Demain"][ecart] || esc(jourCourt(jour))}${ecart > 4 ? '<br><span class="tendance">tendance</span>' : ""}</th>`);
+  const lignes = mesures.map(([nom, c, u]) => `<tr><th scope="row"><span class="nom">${nom}</span><br><span class="tendance">${FORMATS[u][1].trim()}</span></th>${resumes.map((r) => cellule(r[c], u)).join("")}</tr>`);
+  return `<div class="table-wrap"><table class="jours"><thead><tr><th scope="col"></th>${entete.join("")}</tr></thead><tbody>${lignes.join("")}</tbody></table></div><p class="tip" hidden></p>`;
 }
 
 function apercu(groupes) {
@@ -272,7 +270,7 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const tip = b.closest(".carte").querySelector(".tip"), tr = b.closest("tr");
   tip.hidden = false;
-  tip.textContent = `${tr.cells[0].textContent.trim()}, ${b.closest("table").tHead.rows[0].cells[b.closest("td").cellIndex].textContent.toLowerCase()} : ${b.dataset.detail}`;
+  tip.textContent = `${b.closest("table").tHead.rows[0].cells[b.closest("td").cellIndex].firstChild.textContent}, ${tr.querySelector(".nom").textContent.toLowerCase()} : ${b.dataset.detail}`;
 });
 let attente, largeur = innerWidth;
 addEventListener("resize", () => {
