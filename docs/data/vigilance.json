@@ -1,0 +1,16 @@
+{
+  "releve": "2026-12-26T09:06:03+00:00",
+  "bulletin": "2026-12-26T08:56:18+00:00",
+  "troncons": [
+    {
+      "code": "GA17",
+      "nom": "Ardèche amont",
+      "niveau": 1
+    },
+    {
+      "code": "GA22",
+      "nom": "Ardèche aval",
+      "niveau": 1
+    }
+  ]
+}
