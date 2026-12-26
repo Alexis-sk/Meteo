@@ -1,5 +1,7 @@
 # Météo
 
+**Page en ligne : <https://alexis-sk.github.io/Meteo/>**
+
 Page statique qui compare plusieurs modèles météo pour une liste de lieux, avec le niveau de l'Ardèche et la vigilance crues.
 
 - **Prévisions** : [Open-Meteo](https://open-meteo.com/), appelé par le navigateur. La page affiche la médiane des modèles, leur fourchette et une pastille d'écart.
