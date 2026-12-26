@@ -9,6 +9,7 @@ const FORMATS = {
   vent: [(v) => nb(v), " km/h"], rafales: [(v) => nb(v), " km/h"], temperature: [(v) => nb(v), " °C"],
 };
 const jourCourt = (j) => new Date(j + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const jourTableau = (j) => `${new Date(j + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "short", timeZone: "UTC" })} ${j.slice(8, 10)}/${j.slice(5, 7)}`; // « lun. 28/12 »
 const heure = (t) => new Date(t).toLocaleString("fr-FR", { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 const sources = new Map(); // nom -> [bon, texte], affiché sur la ligne « Capteurs »
 function afficherSources() {
@@ -52,7 +53,7 @@ function tableauJours(groupe, lieu, jours) {
     ["Mini", "tmin", "temperature"], ["Maxi", "tmax", "temperature"],
   ].filter(Boolean);
   const resumes = jours.map(({ jour }) => C.resumeJour(lieu.donnees, jour));
-  const entete = jours.map(({ jour, ecart }) => `<th scope="col">${["Aujourd'hui", "Demain"][ecart] || esc(jourCourt(jour))}${ecart > 4 ? '<br><span class="tendance">tendance</span>' : ""}</th>`);
+  const entete = jours.map(({ jour, ecart }) => `<th scope="col">${["Aujourd'hui", "Demain"][ecart] || jourTableau(jour)}${ecart > 4 ? '<br><span class="tendance">tendance</span>' : ""}</th>`);
   const lignes = mesures.map(([nom, c, u]) => `<tr><th scope="row"><span class="nom">${nom}</span><br><span class="tendance">${FORMATS[u][1].trim()}</span></th>${resumes.map((r) => cellule(r[c], u)).join("")}</tr>`);
   return `<div class="table-wrap"><table class="jours"><thead><tr><th scope="col"></th>${entete.join("")}</tr></thead><tbody>${lignes.join("")}</tbody></table></div><p class="tip" hidden></p>`;
 }
@@ -76,7 +77,7 @@ function apercu(groupes) {
     if (!lieux.length) return "";
     return `<tr class="groupe"><th colspan="8" scope="rowgroup"><span>${esc(g.nom)}</span></th></tr>` + lieux.map((l) => {
       const jours = C.semaine(l.jours[0].jour);
-      entete ||= `<thead><tr><th scope="col">Lieu</th>${jours.map(({ jour, ecart }) => `<th scope="col">${["Aujourd'hui", "Demain"][ecart] || esc(jourCourt(jour))}${ecart > 4 ? '<br><span class="tendance">tendance</span>' : ""}</th>`).join("")}</tr></thead>`;
+      entete ||= `<thead><tr><th scope="col">Lieu</th>${jours.map(({ jour, ecart }) => `<th scope="col">${["Aujourd'hui", "Demain"][ecart] || jourTableau(jour)}${ecart > 4 ? '<br><span class="tendance">tendance</span>' : ""}</th>`).join("")}</tr></thead>`;
       return `<tr><th scope="row">${esc(l.nom)}</th>${jours.map(({ jour }) => cel(g, C.resumeJour(l.donnees, jour))).join("")}</tr>`;
     }).join("");
   }).join("");

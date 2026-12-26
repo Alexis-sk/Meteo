@@ -33,7 +33,8 @@ tbody tr:last-child > * { border-bottom: 0; }
 #apercu .groupe span { position: sticky; left: 10px; }
 .groupe th { background: #eef4ff; color: var(--blue-dark); font-size: .82rem; padding: 5px 10px; position: static; box-shadow: none; }
 .jours th, .jours td { vertical-align: top; padding: 7px 6px; line-height: 1.3; font-size: .88rem; }
-.jours thead th { font-size: .8rem; white-space: normal; }
+.jours thead th { font-size: .8rem; }
+#apercu thead th:not(:first-child), .jours thead th:not(:first-child) { text-align: center; white-space: nowrap; }
 .jours .fourchette { font-size: .76rem; }
 .jours .dot { margin-right: 4px; }
 .ico { font-size: 1.25rem; margin-right: 6px; vertical-align: -2px; }
