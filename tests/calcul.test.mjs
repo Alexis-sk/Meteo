@@ -20,6 +20,7 @@ test("jours affichés : J à J+2 puis week-ends", () => {
   assert.deepEqual(j("2026-12-26", 2), ["2026-12-26", "2026-12-27", "2026-12-28", "2027-01-02", "2027-01-03", "2027-01-09", "2027-01-10"]);
   assert.deepEqual(j("2026-12-24", 1), ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"]);
   assert.equal(j("2026-12-26", 0).length, 3);
+  assert.equal(C.joursAffiches("2026-12-26", 0, 7).at(-1).jour, "2027-01-01");
 });
 
 test("un modèle incomplet ou hors horizon est écarté", () => {

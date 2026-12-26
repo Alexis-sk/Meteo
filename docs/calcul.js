@@ -47,13 +47,13 @@ export function ajouterJours(jour, n) {
   return d.toISOString().slice(0, 10);
 }
 
-export const semaine = (aujourdhui) => Array.from({ length: 7 }, (_, n) => ({ jour: ajouterJours(aujourdhui, n), ecart: n }));
+export const semaine = (aujourdhui) => joursAffiches(aujourdhui, 0, 7);
 
-// Jour J à J+2, puis les samedis et dimanches des prochains week-ends.
-export function joursAffiches(aujourdhui, weekends) {
-  const jours = [0, 1, 2].map((n) => ({ jour: ajouterJours(aujourdhui, n), ecart: n }));
+// Jour J à J+2 (ou « nombre » jours), puis les samedis et dimanches des prochains week-ends.
+export function joursAffiches(aujourdhui, weekends, nombre = 3) {
+  const jours = Array.from({ length: nombre }, (_, n) => ({ jour: ajouterJours(aujourdhui, n), ecart: n }));
   const vus = new Set();
-  for (let n = 3; n <= 15; n++) {
+  for (let n = nombre; n <= 15; n++) {
     const jour = ajouterJours(aujourdhui, n);
     const js = new Date(jour + "T12:00:00Z").getUTCDay();
     if (js !== 6 && js !== 0) continue;

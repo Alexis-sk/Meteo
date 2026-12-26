@@ -3,13 +3,14 @@
     {
       "nom": "Vallée du Rhône",
       "variables": ["soleil", "precipitations", "vent"],
+      "jours": 7,
       "weekends": 0,
       "historique_jours": 0,
       "modeles": ["meteofrance_seamless", "icon_seamless", "ecmwf_ifs", "gfs_seamless"],
       "lieux": [
-        { "nom": "Avignon", "lat": 43.94834, "lon": 4.80892, "alt": 31 },
+        { "nom": "Saint-Martin-d'Ardèche", "lat": 44.30354, "lon": 4.56553, "alt": 58 },
         { "nom": "Pierrelatte", "lat": 44.37549, "lon": 4.70314, "alt": 54 },
-        { "nom": "Saint-Martin-d'Ardèche", "lat": 44.30354, "lon": 4.56553, "alt": 58 }
+        { "nom": "Avignon", "lat": 43.94834, "lon": 4.80892, "alt": 31 }
       ]
     },
     {
@@ -25,6 +26,18 @@
       ]
     },
     {
+      "nom": "Norvège",
+      "variables": ["nuages", "nuit", "precipitations"],
+      "weekends": 2,
+      "historique_jours": 0,
+      "modeles": ["metno_seamless", "ecmwf_ifs", "icon_seamless", "gfs_seamless"],
+      "lieux": [
+        { "nom": "Tromsø", "lat": 69.6489, "lon": 18.95508, "alt": 10 },
+        { "nom": "Sommarøy", "lat": 69.63356, "lon": 18.00728, "alt": 5 },
+        { "nom": "Tromvik", "lat": 69.77702, "lon": 18.39896, "alt": 5 }
+      ]
+    },
+    {
       "nom": "Islande",
       "variables": ["nuages", "nuit", "precipitations"],
       "weekends": 2,
@@ -35,22 +48,11 @@
         { "nom": "Garður", "lat": 64.07055, "lon": -22.6513, "alt": 5 },
         { "nom": "Sandgerði", "lat": 64.03762, "lon": -22.70799, "alt": 12 }
       ]
-    },
-    {
-      "nom": "Tromsø",
-      "variables": ["nuages", "nuit", "precipitations"],
-      "weekends": 2,
-      "historique_jours": 0,
-      "modeles": ["metno_seamless", "ecmwf_ifs", "icon_seamless", "gfs_seamless"],
-      "lieux": [
-        { "nom": "Tromsø", "lat": 69.6489, "lon": 18.95508, "alt": 10 },
-        { "nom": "Sommarøy", "lat": 69.63356, "lon": 18.00728, "alt": 5 },
-        { "nom": "Tromvik", "lat": 69.77702, "lon": 18.39896, "alt": 5 }
-      ]
     }
   ],
   "riviere": {
     "nom": "Ardèche",
+    "apres": "Vallée du Rhône",
     "stations": [
       {
         "code": "V506401001", "nom": "Saint-Martin-d'Ardèche (Sauze)",

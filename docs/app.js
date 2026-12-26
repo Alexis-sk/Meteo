@@ -275,7 +275,7 @@ async function previsions(groupe, maintenant) {
   const r = [reponse].flat();
   l.forEach((lieu, i) => {
     lieu.donnees = C.series(r[i], groupe.modeles, maintenant);
-    lieu.jours = C.joursAffiches(lieu.donnees.temps[lieu.donnees.i0].slice(0, 10), groupe.weekends);
+    lieu.jours = C.joursAffiches(lieu.donnees.temps[lieu.donnees.i0].slice(0, 10), groupe.weekends, groupe.jours);
   });
 }
 
@@ -309,7 +309,9 @@ async function charger() {
     $("#riviere").innerHTML = `<h2>Rivière ${esc(config.riviere.nom)}</h2><p>Données indisponibles. <a href="https://www.vigicrues.gouv.fr/">Voir Vigicrues</a></p>`;
   });
   await Promise.all(config.groupes.map((g) => previsions(g, maintenant).catch(() => signaler(`Prévisions indisponibles pour ${g.nom}.`))));
-  $("#groupes").replaceChildren(...config.groupes.map(blocGroupe));
+  const sections = config.groupes.map(blocGroupe), rang = config.groupes.findIndex((g) => g.nom === config.riviere.apres);
+  sections.splice(rang + 1, 0, $("#riviere"));
+  $("#groupes").replaceChildren(...sections);
   apercu(config.groupes);
   const libelles = { ok: "OK", muet: "capteur muet", refus: "accès refusé", injoignable: "réseau injoignable", arret: "collecte arrêtée", inconnu: "état inconnu" };
   for (const l of config.groupes.flatMap((g) => g.lieux).filter((x) => x.station)) {

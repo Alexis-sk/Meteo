@@ -21,7 +21,8 @@ Compléter `docs/lieux.json` : `nom`, `lat`, `lon`, `alt` (en mètres), dans un 
 | Champ du groupe | Rôle |
 | --- | --- |
 | `variables` | `soleil`, `nuages`, `nuit`, `precipitations`, `vent` |
-| `weekends` | nombre de week-ends affichés après J+2 |
+| `jours` | nombre de jours consécutifs du tableau (3 par défaut) |
+| `weekends` | nombre de week-ends affichés ensuite |
 | `historique_jours` | jours passés dans le graphique |
 | `modeles` | modèles Open-Meteo à comparer |
 
