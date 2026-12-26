@@ -1,4 +1,6 @@
 {
+ "etat": "ok",
+ "verifie": "2026-12-26T10:25:28Z",
  "mesures": {
   "2026-12-25T10:00:00Z": {
    "temperature": 7.6,
@@ -156,6 +158,20 @@
   },
   "2026-12-26T08:00:00Z": {
    "temperature": 9.2,
+   "precipitations": 0.0,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-26T09:00:00Z": {
+   "temperature": 8.3,
+   "precipitations": 0.0,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-26T10:00:00Z": {
+   "temperature": 8.6,
    "precipitations": 0.0,
    "neige": null,
    "vent": null,
