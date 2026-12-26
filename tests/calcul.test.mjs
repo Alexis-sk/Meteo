@@ -27,7 +27,7 @@ test("un modèle incomplet ou hors horizon est écarté", () => {
   const time = Array.from({ length: 96 }, (_, i) => new Date(Date.UTC(2026, 11, 26, i)).toISOString().slice(0, 16));
   const plein = (v) => time.map(() => v);
   const hourly = { time };
-  for (const c of ["temperature_2m", "cloud_cover", "precipitation", "wind_speed_10m", "wind_gusts_10m", "sunshine_duration", "is_day"])
+  for (const c of ["temperature_2m", "cloud_cover", "precipitation", "wind_speed_10m", "wind_gusts_10m", "is_day"])
     for (const m of ["metno_seamless", "ecmwf_ifs"]) hourly[`${c}_${m}`] = plein(1);
   const d = C.series({ hourly, utc_offset_seconds: 0 }, ["metno_seamless", "ecmwf_ifs"], new Date("2026-12-26T10:20:00Z"));
   assert.equal(d.i0, 10);
@@ -86,4 +86,12 @@ test("état de la collecte", () => {
   assert.equal(e({ etat: "refus", verifie: v, mesures: {} }), "refus");
   assert.equal(e({ etat: "ok", verifie: "2026-12-26T01:00:00Z", mesures: {} }), "arret");
   assert.equal(e(null), "inconnu");
+});
+
+test("nuages sans les voiles : couche basse ou moyenne la plus couverte", () => {
+  const hourly = { time: ["2026-12-26T10:00", "2026-12-26T11:00", "2026-12-26T12:00"],
+    cloud_cover_m: [100, 100, 100], cloud_cover_low_m: [10, 60, 5], cloud_cover_mid_m: [30, 20, null] };
+  const r = { hourly, utc_offset_seconds: 0 }, t = new Date("2026-12-26T10:00:00Z");
+  assert.deepEqual(C.series(r, ["m"], t, true).series.nuages.m, [30, 60, null]);
+  assert.deepEqual(C.series(r, ["m"], t).series.nuages.m, [100, 100, 100]);
 });

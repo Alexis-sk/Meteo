@@ -24,7 +24,7 @@ Compléter `docs/lieux.json` : `nom`, `lat`, `lon`, `alt` (en mètres), dans un 
 
 | Champ du groupe | Rôle |
 | --- | --- |
-| `variables` | `soleil`, `nuages`, `nuit`, `precipitations`, `vent` |
+| `variables` | `nuages` (couverture totale) ou `nuages_bas` (nuages bas et moyens, sans les voiles d'altitude), `nuit`, `precipitations`, `vent` |
 | `jours` | nombre de jours consécutifs du tableau (3 par défaut) |
 | `weekends` | nombre de week-ends affichés ensuite |
 | `historique_jours` | jours passés dans le graphique |

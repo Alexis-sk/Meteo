@@ -5,7 +5,7 @@ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const nb = (v, d = 0) => (v == null ? "—" : (Math.round(v * 10 ** d) / 10 ** d + 0).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const pluie = (v) => (v == null ? "—" : v > 0 && v < 0.1 ? "< 0,1" : nb(v, v > 0 && v < 10 ? 1 : 0));
 const FORMATS = {
-  nuages: [(v) => nb(v), " %"], soleil: [(v) => nb(v, 1), " h"], precipitations: [pluie, " mm"],
+  nuages: [(v) => nb(v), " %"], precipitations: [pluie, " mm"],
   vent: [(v) => nb(v), " km/h"], rafales: [(v) => nb(v), " km/h"], temperature: [(v) => nb(v), " °C"],
 };
 const jourCourt = (j) => new Date(j + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -45,11 +45,10 @@ function tableauJours(groupe, lieu, jours) {
   const v = groupe.variables;
   const nuit = v.includes("nuit");
   const mesures = [
-    v.includes("soleil") && ["Soleil", "soleil", "soleil"],
-    v.includes("nuages") && [nuit ? "Nuages <span class=\"info\">6–18 h</span>" : "Nuages", "nuages", "nuages"],
+    [nuit ? "Nuages <span class=\"info\">6–18 h</span>" : "Nuages", "nuages", "nuages"],
     nuit && ["Nuages <span class=\"info\">18–6 h</span>", "nuit", "nuages"],
     ["Précip.", "precipitations", "precipitations"],
-    v.includes("vent") && ["Rafales", "rafales", "rafales"], v.includes("vent") && ["Vent max", "vent", "vent"],
+    v.includes("vent") && ["Rafales", "rafales", "rafales"], v.includes("vent") && ["Vent moyen", "vent", "vent"],
     ["Mini", "tmin", "temperature"], ["Maxi", "tmax", "temperature"],
   ].filter(Boolean);
   const resumes = jours.map(({ jour }) => C.resumeJour(lieu.donnees, jour));
@@ -64,7 +63,7 @@ function apercu(groupes) {
     const v = groupe.variables;
     const p = r.precipitations?.mediane;
     const infos = [
-      v.includes("soleil") ? `🔆 ${nb(r.soleil?.mediane, 1)} h` : `☁️ ${nb(r.nuages.mediane)} %`,
+      `☁️ ${nb(r.nuages.mediane)} %`,
       v.includes("nuit") && `🌙 ${nb(r.nuit?.mediane)} %`,
       `💧 ${pluie(p)} mm`,
       v.includes("vent") && `💨 ${nb(r.rafales?.mediane)}`,
@@ -266,15 +265,16 @@ function blocStation(lieu, maintenant) {
 
 async function previsions(groupe, maintenant) {
   const l = groupe.lieux, liste = (c) => l.map((x) => x[c]).join(",");
+  const sansVoiles = groupe.variables.includes("nuages_bas");
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${liste("lat")}&longitude=${liste("lon")}&elevation=${liste("alt")}`
-    + "&hourly=temperature_2m,cloud_cover,precipitation,wind_speed_10m,wind_gusts_10m,sunshine_duration,is_day"
+    + `&hourly=temperature_2m,${sansVoiles ? "cloud_cover_low,cloud_cover_mid" : "cloud_cover"},precipitation,wind_speed_10m,wind_gusts_10m,is_day`
     + `&models=${groupe.modeles.join(",")}&timezone=auto&past_days=${groupe.historique_jours}&forecast_days=${groupe.weekends ? 16 : 8}`;
   const [reponse] = await Promise.all([json(url), ...l.filter((x) => x.station).map(async (x) => {
     x.releve = await json(`data/station-${encodeURIComponent(x.station)}.json?t=${maintenant.getTime()}`, { cache: "no-store" }).catch(() => null);
   })]);
   const r = [reponse].flat();
   l.forEach((lieu, i) => {
-    lieu.donnees = C.series(r[i], groupe.modeles, maintenant);
+    lieu.donnees = C.series(r[i], groupe.modeles, maintenant, sansVoiles);
     lieu.jours = C.joursAffiches(lieu.donnees.temps[lieu.donnees.i0].slice(0, 10), groupe.weekends, groupe.jours);
   });
 }

@@ -14,7 +14,7 @@ export const MODELES = {
 export const HORIZON = { dmi_seamless: 58, metno_seamless: 58 };
 
 // Écarts entre modèles : [accord, désaccord], dans l'unité de la variable.
-export const SEUILS = { nuages: [20, 40], soleil: [2, 4], precipitations: [1, 5], vent: [10, 20], rafales: [15, 30], temperature: [2, 4] };
+export const SEUILS = { nuages: [20, 40], precipitations: [1, 5], vent: [10, 20], rafales: [15, 30], temperature: [2, 4] };
 
 export function mediane(valeurs) {
   const v = valeurs.filter((x) => x != null).sort((a, b) => a - b);
@@ -66,16 +66,21 @@ export function joursAffiches(aujourdhui, weekends, nombre = 3) {
 }
 
 // Réponse Open-Meteo d'un lieu -> { temps, series: { variable: { modele: [...] } } }
-export function series(reponse, modeles, maintenant) {
+// sansVoiles : nuages bas et moyens seulement (la plus couverte des deux couches, heure par heure).
+export function series(reponse, modeles, maintenant, sansVoiles = false) {
   const h = reponse.hourly;
   const ici = heureLocale(maintenant, reponse.utc_offset_seconds);
   const i0 = Math.max(0, h.time.indexOf(ici));
-  const lire = (cle, facteur = 1) =>
+  const lire = (cle) =>
     Object.fromEntries(modeles.map((m) => {
       const limite = HORIZON[m] == null ? Infinity : i0 + HORIZON[m];
       const brut = h[`${cle}_${m}`] || h.time.map(() => null);
-      return [m, brut.map((v, i) => (v == null || i > limite ? null : v * facteur))];
+      return [m, brut.map((v, i) => (v == null || i > limite ? null : v))];
     }));
+  const nuagesBas = () => {
+    const bas = lire("cloud_cover_low"), moyens = lire("cloud_cover_mid");
+    return Object.fromEntries(modeles.map((m) => [m, bas[m].map((v, i) => (v == null || moyens[m][i] == null ? null : Math.max(v, moyens[m][i])))]));
+  };
   const jour = Object.values(lire("is_day"));
   return {
     temps: h.time,
@@ -84,11 +89,10 @@ export function series(reponse, modeles, maintenant) {
     jour: h.time.map((_, i) => jour.map((s) => s[i]).find((v) => v != null) ?? 1),
     series: {
       temperature: lire("temperature_2m"),
-      nuages: lire("cloud_cover"),
+      nuages: sansVoiles ? nuagesBas() : lire("cloud_cover"),
       precipitations: lire("precipitation"),
       vent: lire("wind_speed_10m"),
       rafales: lire("wind_gusts_10m"),
-      soleil: lire("sunshine_duration", 1 / 3600),
     },
   };
 }
@@ -119,7 +123,6 @@ export function resumeJour(donnees, jour) {
   return {
     tmin: agreger(donnees, "temperature", ...J, "min"),
     tmax: agreger(donnees, "temperature", ...J, "max"),
-    soleil: agreger(donnees, "soleil", ...J, "somme"),
     nuages: agreger(donnees, "nuages", ...diurne, "moyenne"),
     nuit: agreger(donnees, "nuages", ...nocturne, "moyenne"),
     precipitations: agreger(donnees, "precipitations", ...J, "somme"),
