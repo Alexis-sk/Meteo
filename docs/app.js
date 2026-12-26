@@ -32,7 +32,7 @@ function cellule(s, variable) {
   const niveau = C.accord(s, variable);
   const detail = Object.entries(s.modeles).map(([m, v]) => `${C.MODELES[m] || m} ${f(v)}${unite}`).join(" · ");
   const libelle = { bon: "Écart faible", moyen: "Écart moyen", faible: "Écart fort", seul: "Un seul modèle" }[niveau];
-  const bornes = f(s.min) === f(s.max) ? "" : ` <span class="fourchette">${f(s.min)}–${f(s.max)}</span>`;
+  const bornes = f(s.min) === f(s.max) ? "" : ` <span class="fourchette">${f(s.min)} à ${f(s.max)}</span>`;
   return `<td><button type="button" class="dot agr-${niveau}" data-detail="${esc(detail)}" aria-label="${libelle}, voir chaque modèle" title="${esc(detail)}"></button>${f(s.mediane)}${unite}${bornes}</td>`;
 }
 
@@ -163,7 +163,7 @@ function tracerPrevision(el, groupe, lieu) {
   survol(el.querySelector("svg"), el.querySelector(".lecture"), n, x, texte, vent ? "Trait : médiane. Bande : écart entre modèles. Vent : rafales en orange, vent moyen en pointillé (km/h)." : "Trait : médiane. Bande : écart entre modèles.");
 }
 
-function tracerRiviere(el, serie, station) {
+function tracerRiviere(el, serie, station, ecartes) {
   const L = Math.max(280, el.clientWidth), H = 150, G = 44, D = 6, t0 = serie[0].t, t1 = serie[serie.length - 1].t;
   const v = serie.map((o) => o.v), lo = Math.min(...v), hi = Math.max(...v), m = Math.max(0.25, (hi - lo) * 0.3);
   const bas = lo - m, haut = hi + m;
@@ -177,7 +177,7 @@ function tracerRiviere(el, serie, station) {
     veille = j;
   });
   el.innerHTML = `<svg viewBox="0 0 ${L} ${H}" height="${H}" role="img" aria-label="Hauteur sur trois jours à ${esc(station.nom)}"><style>.t{font:11px sans-serif;fill:#555}</style>${g}<path d="${chemin(serie.map((o, k) => [x(k), y(o.v)]))}" fill="none" stroke="#0066cc" stroke-width="2.5"/><line class="curseur" y1="6" y2="${H - 24}" stroke="#333" opacity="0"/></svg><p class="lecture"></p>`;
-  survol(el.querySelector("svg"), el.querySelector(".lecture"), serie.length, x, (k) => `${heure(serie[k].t)} : ${nb(serie[k].v, 2)} m`, "Hauteur mesurée sur trois jours (échelle resserrée).");
+  survol(el.querySelector("svg"), el.querySelector(".lecture"), serie.length, x, (k) => `${heure(serie[k].t)} : ${nb(serie[k].v, 2)} m`, `Mesures brutes sur trois jours (échelle resserrée).${ecartes ? ` Points isolés aberrants écartés : ${ecartes}.` : ""}`);
 }
 
 // ---------------------------------------------------------------- blocs
@@ -193,7 +193,7 @@ async function riviere(config) {
   const depuis = new Date(maintenant - 3 * 864e5).toISOString().slice(0, 19) + "Z";
   const [fichier, ...stations] = await Promise.all([
     json(`data/vigilance.json?t=${maintenant}`, { cache: "no-store" }).catch(() => null),
-    ...config.stations.map((s) => json(`https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite=${encodeURIComponent(s.code)}&date_debut_obs=${depuis}&timestep=10&size=2000&fields=date_obs,resultat_obs,grandeur_hydro`).then((r) => C.hydro(r.data)).catch(() => null)),
+    ...config.stations.map((s) => json(`https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite=${encodeURIComponent(s.code)}&date_debut_obs=${depuis}&size=5000&fields=date_obs,resultat_obs,grandeur_hydro`).then((r) => C.hydro(r.data)).catch(() => null)),
   ]);
   const v = C.etatVigilance(fichier, maintenant);
   const badges = v.disponible
@@ -205,16 +205,16 @@ async function riviere(config) {
     const carte = document.createElement("article");
     carte.className = "carte";
     el.querySelector(".cartes").append(carte);
-    const H = stations[i]?.H || [], Q = stations[i]?.Q || [], h = H[H.length - 1], q = Q[Q.length - 1];
+    const { serie: H, ecartes, aConfirmer } = C.sansPics(stations[i]?.H || []), Q = stations[i]?.Q || [], h = H[H.length - 1], q = Q[Q.length - 1];
     if (!h || maintenant - h.t > 6 * 3600e3) {
       carte.innerHTML = `<h3>${esc(s.nom)}</h3><p>Mesure indisponible${h ? ` (dernière : ${nb(h.v, 2)} m, ${heure(h.t)})` : ""}.</p>`;
       return;
     }
     const ecart = (n) => { const d = C.variation(H, n); if (d == null) return "—"; const cm = Math.round(d * 100); return `${cm > 0 ? "+" : cm < 0 ? "−" : ""}${Math.abs(cm)} cm`; };
     const debit = q && Math.abs(q.t - h.t) < 3 * 3600e3 ? `${nb(q.v, q.v < 10 ? 1 : 0)} m³/s` : "débit indisponible";
-    carte.innerHTML = `<div class="tete"><h3>${esc(s.nom)}</h3><span class="fourchette">Mesure : ${heure(h.t)}</span></div><div><span class="niveau">${nb(h.v, 2)} m</span> &nbsp;${debit}</div><div class="fourchette">1 h : ${ecart(1)} · 6 h : ${ecart(6)} · 24 h : ${ecart(24)}</div>${jauge(h.v, s.reperes)}<div class="graphe"></div>`;
+    carte.innerHTML = `<div class="tete"><h3>${esc(s.nom)}</h3><span class="fourchette">Mesure : ${heure(h.t)}</span></div><div><span class="niveau">${nb(h.v, 2)} m</span> &nbsp;${debit}</div>${aConfirmer ? `<div class="note"><strong>Saut brusque sur la dernière mesure, à confirmer sur Vigicrues.</strong></div>` : ""}<div class="fourchette">1 h : ${ecart(1)} · 6 h : ${ecart(6)} · 24 h : ${ecart(24)}</div>${jauge(h.v, s.reperes)}<div class="graphe"></div>`;
     const zone = carte.querySelector(".graphe");
-    dessins.set(zone, () => tracerRiviere(zone, H, s));
+    dessins.set(zone, () => tracerRiviere(zone, H, s, ecartes));
   });
 }
 

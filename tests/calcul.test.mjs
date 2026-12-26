@@ -50,3 +50,12 @@ test("vigilance : jamais de couleur sur une donnée ancienne ou inconnue", () =>
   assert.equal(C.etatVigilance(null, Date.now()).disponible, false);
   assert.deepEqual(C.etatVigilance(f, Date.parse("2026-12-26T10:00:00Z")).troncons.map((t) => t.couleur), ["Vert", null]);
 });
+
+test("pic isolé écarté, mais jamais la dernière mesure ni une montée réelle", () => {
+  const H = (...v) => v.map((x, i) => ({ t: i * 3e5, v: x }));
+  assert.deepEqual(C.sansPics(H(0.57, 2.86, 0.56)), { serie: [{ t: 0, v: 0.57 }, { t: 6e5, v: 0.56 }], ecartes: 1, aConfirmer: false });
+  assert.equal(C.sansPics(H(0.5, 1.4, 2.4, 3.1)).ecartes, 0);
+  const fin = C.sansPics(H(0.5, 0.5, 2.9));
+  assert.equal(fin.serie.length, 3);
+  assert.equal(fin.aConfirmer, true);
+});

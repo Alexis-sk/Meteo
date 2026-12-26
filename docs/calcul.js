@@ -144,6 +144,15 @@ export function hydro(observations) {
   return { H: lire("H"), Q: lire("Q") };
 }
 
+// Écarte un pic d'un seul point (défaut de capteur) : plus de 0,5 m d'écart avec ses deux voisins, eux-mêmes proches.
+// La dernière mesure n'est jamais écartée, une montée réelle doit rester visible : elle est seulement signalée.
+export function sansPics(H) {
+  const pic = (o, k) => k > 0 && k < H.length - 1
+    && Math.abs(o.v - H[k - 1].v) > 0.5 && Math.abs(o.v - H[k + 1].v) > 0.5 && Math.abs(H[k - 1].v - H[k + 1].v) < 0.2;
+  const serie = H.filter((o, k) => !pic(o, k)), n = serie.length;
+  return { serie, ecartes: H.length - n, aConfirmer: n > 1 && Math.abs(serie[n - 1].v - serie[n - 2].v) > 0.5 };
+}
+
 export function variation(serie, heures) {
   if (!serie.length) return null;
   const fin = serie[serie.length - 1];
