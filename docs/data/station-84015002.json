@@ -1,56 +1,7 @@
 {
  "etat": "ok",
- "verifie": "2026-12-28T03:00:15Z",
+ "verifie": "2026-12-28T10:00:17Z",
  "mesures": {
-  "2026-12-26T02:00:00Z": {
-   "temperature": 11.3,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
-  "2026-12-26T03:00:00Z": {
-   "temperature": 11.6,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
-  "2026-12-26T04:00:00Z": {
-   "temperature": 11.4,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
-  "2026-12-26T05:00:00Z": {
-   "temperature": 9.1,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
-  "2026-12-26T06:00:00Z": {
-   "temperature": 7.9,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
-  "2026-12-26T07:00:00Z": {
-   "temperature": 8.1,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
-  "2026-12-26T08:00:00Z": {
-   "temperature": 9.2,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
   "2026-12-26T09:00:00Z": {
    "temperature": 8.3,
    "precipitations": 0.0,
@@ -333,6 +284,48 @@
   },
   "2026-12-28T01:00:00Z": {
    "temperature": 1.0,
+   "precipitations": 0.0,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-28T03:00:00Z": {
+   "temperature": 1.4,
+   "precipitations": 0.0,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-28T04:00:00Z": {
+   "temperature": 1.7,
+   "precipitations": 0.0,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-28T05:00:00Z": {
+   "temperature": 2.3,
+   "precipitations": 0.0,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-28T06:00:00Z": {
+   "temperature": 2.3,
+   "precipitations": 0.0,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-28T07:00:00Z": {
+   "temperature": 2.2,
+   "precipitations": 0.0,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-28T08:00:00Z": {
+   "temperature": 3.2,
    "precipitations": 0.0,
    "neige": null,
    "vent": null,
