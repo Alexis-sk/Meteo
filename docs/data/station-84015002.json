@@ -1,14 +1,7 @@
 {
- "etat": "sans_mesure",
- "verifie": "2026-12-29T05:00:19Z",
+ "etat": "injoignable",
+ "verifie": "2026-12-29T06:00:16Z",
  "mesures": {
-  "2026-12-27T04:00:00Z": {
-   "temperature": 6.0,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
   "2026-12-27T05:00:00Z": {
    "temperature": 5.4,
    "precipitations": 0.0,
