@@ -1,49 +1,7 @@
 {
  "etat": "ok",
- "verifie": "2026-12-31T03:00:14Z",
+ "verifie": "2026-12-31T09:00:20Z",
  "mesures": {
-  "2026-12-29T02:00:00Z": {
-   "temperature": 2.0,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
-  "2026-12-29T03:00:00Z": {
-   "temperature": 4.5,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
-  "2026-12-29T04:00:00Z": {
-   "temperature": 3.8,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
-  "2026-12-29T05:00:00Z": {
-   "temperature": 4.6,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
-  "2026-12-29T06:00:00Z": {
-   "temperature": 5.0,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
-  "2026-12-29T07:00:00Z": {
-   "temperature": 5.2,
-   "precipitations": 0.0,
-   "neige": null,
-   "vent": null,
-   "rafales": null
-  },
   "2026-12-29T08:00:00Z": {
    "temperature": 6.6,
    "precipitations": 0.0,
@@ -331,9 +289,51 @@
    "vent": null,
    "rafales": null
   },
+  "2026-12-31T01:00:00Z": {
+   "temperature": 2.3,
+   "precipitations": 3.1,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
   "2026-12-31T02:00:00Z": {
    "temperature": 2.0,
    "precipitations": 0.4,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-31T03:00:00Z": {
+   "temperature": 2.1,
+   "precipitations": 0.0,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-31T04:00:00Z": {
+   "temperature": 1.1,
+   "precipitations": 1.8,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-31T05:00:00Z": {
+   "temperature": 1.0,
+   "precipitations": 0.8,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-31T06:00:00Z": {
+   "temperature": 0.8,
+   "precipitations": 0.2,
+   "neige": null,
+   "vent": null,
+   "rafales": null
+  },
+  "2026-12-31T07:00:00Z": {
+   "temperature": 0.6,
+   "precipitations": 0.0,
    "neige": null,
    "vent": null,
    "rafales": null
