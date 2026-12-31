@@ -1,15 +1,8 @@
 {
  "etat": "ok",
- "verifie": "2026-12-31T17:00:00Z",
- "derniere": "2026-12-31T17:00:00Z",
+ "verifie": "2026-12-31T18:00:00Z",
+ "derniere": "2026-12-31T18:00:00Z",
  "mesures": {
-  "2026-12-29T15:00:00Z": {
-   "temperature": 6.3,
-   "precipitations": null,
-   "neige": null,
-   "vent": 35.6,
-   "rafales": 31
-  },
   "2026-12-29T16:00:00Z": {
    "temperature": 6,
    "precipitations": null,
@@ -352,6 +345,13 @@
    "neige": null,
    "vent": 38.5,
    "rafales": 47.5
+  },
+  "2026-12-31T18:00:00Z": {
+   "temperature": -5.1,
+   "precipitations": null,
+   "neige": null,
+   "vent": 37.8,
+   "rafales": 52.9
   }
  }
 }
