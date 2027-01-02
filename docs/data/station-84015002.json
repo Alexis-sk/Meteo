@@ -1,6 +1,6 @@
 {
- "etat": "sans_mesure",
- "verifie": "2027-01-02T07:00:15Z",
+ "etat": "injoignable",
+ "verifie": "2027-01-02T07:01:05Z",
  "mesures": {
   "2026-12-31T06:00:00Z": {
    "temperature": 0.8,
